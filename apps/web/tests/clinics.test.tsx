@@ -75,4 +75,31 @@ describe("ClinicsSection (DSN-67)", () => {
     const html = render([{ name: "Avcılar", slug: "avcilar" }]);
     expect(html).not.toContain("Şube Detayı");
   });
+
+  // DSN-107: kanonik kart yüzeyi — hover gölgesi dolgulu beyaz yüzeyden
+  // başlar (kenarlarda boşluk), Link tabanının hover:underline'ı tüm karta
+  // sızmez; tek bilinçli alt çizgi Detay etiketindedir.
+  it("renders the padded card surface on link and article cards", () => {
+    const html = render([{ name: "Avcılar", slug: "avcilar" }, { name: "Slugsuz" }], {
+      detailLabel: "Detay",
+    });
+    const surface = "border border-[var(--dvn-line-soft)] bg-white p-5 pb-6";
+    expect(html).toContain(surface);
+    // Link kartı: yüzey + hover:no-underline + hover gölgesi.
+    expect(html).toContain(`${surface} no-underline hover:no-underline`);
+    expect(html).toContain("hover:shadow-[var(--dvn-shadow-lift)]");
+    // article kartı: aynı yüzey, hover yüzeyi yok.
+    const escaped = surface.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+    expect(html).toMatch(new RegExp(`<article[^>]*${escaped}`));
+    expect(html).not.toMatch(/<article[^>]*hover:shadow/);
+  });
+
+  it("underlines only the detail label on card hover", () => {
+    const html = render([{ name: "Avcılar", slug: "avcilar" }], { detailLabel: "Detay" });
+    expect(html).toContain("group-hover:underline");
+    // kart gövdesinde tek başına hover:underline YOK (group-hover: ön eki hariç
+    // — lookbehind sızıntı kilidi)
+    expect(html).not.toMatch(/(?<![\w-])hover:underline/);
+    expect(html).toContain("hover:no-underline");
+  });
 });
