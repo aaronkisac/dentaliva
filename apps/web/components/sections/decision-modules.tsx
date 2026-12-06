@@ -154,7 +154,7 @@ export function DecisionModulesSection({ modules }: { modules: DecisionModule[] 
                           {option.slug ? (
                             <Link
                               href={routes.treatment(option.slug)}
-                              className="group flex items-center justify-between gap-4 rounded-[4px] border border-[var(--dvn-line-soft)] bg-white p-4 no-underline transition-shadow duration-300 hover:shadow-[var(--dvn-shadow-lift)]"
+                              className="group flex items-center justify-between gap-4 rounded-[4px] border border-[var(--dvn-line-soft)] bg-white p-4 no-underline hover:no-underline transition-shadow duration-300 hover:shadow-[var(--dvn-shadow-lift)]"
                             >
                               {inner}
                             </Link>

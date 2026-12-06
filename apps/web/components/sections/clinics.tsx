@@ -83,6 +83,9 @@ export function ClinicsSection({
             phone ? { kind: "phone" as const, text: phone } : null,
             hours ? { kind: "clock" as const, text: hours } : null,
           ].filter((row): row is { kind: "pin" | "phone" | "clock"; text: string } => row !== null);
+          // DSN-107: kanonik kart yüzeyi (decision-modules dili) — hover
+          // gölgesi içerikten değil, dolgulu beyaz yüzeyden başlar.
+          const cardSurface = `rounded-[4px] border border-[var(--dvn-line-soft)] bg-white p-5 pb-6`;
           const card = (
             <>
               {branch.image?.ref ? (
@@ -113,7 +116,7 @@ export function ClinicsSection({
                 </ul>
               ) : null}
               {branch.slug && detailLabel ? (
-                <span className="mt-4 inline-flex items-center gap-2 font-sans text-sm font-semibold text-gold-deep">
+                <span className="mt-4 inline-flex items-center gap-2 font-sans text-sm font-semibold text-gold-deep underline-offset-4 group-hover:underline">
                   {detailLabel}
                   <svg
                     aria-hidden="true"
@@ -135,7 +138,7 @@ export function ClinicsSection({
             return (
               <article
                 key={branch.name ?? "branch"}
-                className={`${MOBILE_CAROUSEL_CARD} sm:w-auto`}
+                className={`${MOBILE_CAROUSEL_CARD} ${cardSurface} sm:w-auto`}
               >
                 {card}
               </article>
@@ -145,7 +148,7 @@ export function ClinicsSection({
             <Link
               key={branch.slug}
               href={routes.branch(branch.slug)}
-              className={`group block ${MOBILE_CAROUSEL_CARD} rounded-[4px] no-underline transition-shadow duration-300 hover:shadow-[var(--dvn-shadow-lift)] sm:w-auto`}
+              className={`group block ${MOBILE_CAROUSEL_CARD} ${cardSurface} no-underline hover:no-underline transition-shadow duration-300 hover:shadow-[var(--dvn-shadow-lift)] sm:w-auto`}
             >
               {card}
             </Link>
