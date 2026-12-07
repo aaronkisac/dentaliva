@@ -62,6 +62,7 @@ export const eventListQuery = defineQuery(
     status,
     startDate,
     location,
+    region,
     excerpt,
     coverImage { "ref": asset._ref, alt, "lqip": asset->metadata.lqip }
   }`,

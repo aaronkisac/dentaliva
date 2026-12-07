@@ -152,6 +152,11 @@ export const siteCopy = defineType({
           title: "Geçmiş etkinlikler başlığı (/etkinliklerimiz)",
           type: "localeText",
         },
+        {
+          name: "eventsQuickNav",
+          title: "Etkinlikler hızlı geçiş etiketi (/etkinliklerimiz sol menü)",
+          type: "localeText",
+        },
       ],
     }),
     defineField({

@@ -76,7 +76,9 @@ export default async function RootLayout({ children }: { children: React.ReactNo
   };
 
   return (
-    <html lang={site.defaultLocale} className={fontVariables}>
+    // DSN-109: hızlı geçiş anchor'ları için yumuşak kaydırma — hareket
+    // azaltma tercihinde düz atlama (a11y).
+    <html lang={site.defaultLocale} className={`${fontVariables} motion-safe:scroll-smooth`}>
       <body className="bg-ivory text-ink antialiased">
         {/* DSN-57: seçili palet ilk boyamadan önce uygulanır — yenilemede
             varsayılan palet flash'ı yaşanmaz. Inline script hash'i postbuild

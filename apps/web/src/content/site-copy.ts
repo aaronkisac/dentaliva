@@ -59,6 +59,8 @@ export interface SiteCopy {
     /** #429: etkinlik listesi bölüm başlıkları. */
     eventsUpcoming?: LocalizedPair;
     eventsPast?: LocalizedPair;
+    /** DSN-109: sol hızlı geçiş nav etiketi. */
+    eventsQuickNav?: LocalizedPair;
   } | null;
   /** DSN-47: ana sayfa SSS bölümü — eyebrow, destek metni ve CTA. */
   faq?: {

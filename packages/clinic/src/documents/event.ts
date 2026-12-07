@@ -68,6 +68,14 @@ export const event = defineType({
       group: "basics",
     }),
     defineField({
+      name: "region",
+      title: "Bölge (hızlı geçiş grubu)",
+      type: "localeString",
+      description:
+        "Liste sayfasının sol hızlı geçiş menüsünde grubu belirler — şehir/bölge adı, örn. 'İstanbul'. Aynı bölgedeki etkinlikler tek bölümde toplanır; hiçbir etkinlikte doldurulmadıysa listelenme tek 'Yaklaşan Etkinlikler' bölümünde kalır.",
+      group: "basics",
+    }),
+    defineField({
       name: "excerpt",
       title: "Özet",
       type: "localeText",
