@@ -25,6 +25,19 @@ dentaliva 2026-09-27: subdomain **`dentaliva.workers.dev`** →
 
 ## 1. Staging (5 min)
 
+**CRM "Yayına Al" aracı (DSN-110, Aaron self-service):** Sanity Studio'daki
+**Yayına Al** sekmesinden site seçimi + staging/prod ile deploy tetiklenir.
+Akış: Studio aracı → `dentaliva-deploy-trigger` worker'ı (secret doğrulamalı)
+→ GitHub `repository_dispatch` → `deploy-staging.yml` (otomatik) veya
+`deploy-prod.yml` (`production` environment'ta Aaron onayı gerekir — prod
+deploy'lar artık ajana muhatak olmayı gerektirmez).
+
+Worker secret'ları: `TRIGGER_SECRET` (yetenek anahtarı — stüdyo bundle'ında
+taşınır) + `GITHUB_TOKEN` (fine-grained PAT, yalnız bu repo, Contents: RW).
+Studio tarafı env: `apps/studio/.env.deploy-trigger` (untracked:
+`TRIGGER_URL`/`TRIGGER_SECRET`) — `pnpm --filter @dentaliva/studio
+deploy:com|eu|nl` bunu okur; env yoksa araç stüdyoda görünmez.
+
 **Otomatik (DSN-99, varsayılan yol):** `main` dalına her merge/push üç
 staging'i paralel deploy eder (`.github/workflows/deploy-staging.yml` — com /
 eu / nl matrix, her site kendi SANITY_READ_TOKEN secret'ıyla). Secret'lar
