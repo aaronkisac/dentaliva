@@ -1,0 +1,11 @@
+{
+  // DSN-110 — CRM "Yayına Al" tetikleyicisi. Workspace DIŞINDA bilinçli:
+  // lockfile/turbo/eslint döngüsüne girmeden bağımsız altyapı parçası.
+  "$schema": "https://unpkg.com/wrangler/config@3/schema.json",
+  "name": "dentaliva-deploy-trigger",
+  "main": "src/index.js",
+  "compatibility_date": "2026-11-01",
+  "observability": {
+    "enabled": true
+  }
+}

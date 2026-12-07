@@ -16,4 +16,11 @@ export default [
     languageOptions: { globals: { ...globals.node } },
     rules: { "no-console": "off" },
   },
+  {
+    // DSN-110: Cloudflare Workers runtime — fetch/caches/Response worker
+    // global'leri (react/browser katmanı tanımıyor); node global'leri de
+    // kapsar (process vb. worker'da yoktur ama zararsız).
+    files: ["tools/**/*.js"],
+    languageOptions: { globals: { ...globals.node, fetch: "readonly" } },
+  },
 ];

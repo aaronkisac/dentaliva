@@ -3,6 +3,8 @@ import { studioLocale } from "@dentaliva/sanity-schema";
 import { defineConfig } from "sanity";
 import { structureTool } from "sanity/structure";
 
+import { createDeployTool } from "./src/tools/deploy";
+
 // One Studio codebase, deployed per domain via env (ADR-002/ARCHITECTURE §4).
 // Fallbacks keep `sanity build` green in CI before real projects exist (SAN-6).
 const projectId = process.env.SANITY_STUDIO_PROJECT_ID ?? "dentaliva";
@@ -53,6 +55,20 @@ export default defineConfig({
     }),
   ],
   schema: { types: schemaTypes },
+  // DSN-110 — "Yayına Al" aracı yalnız deploy-trigger env'leri mevcutken
+  // kaydolur (değerler deploy anında .env.deploy-trigger'dan verilir, untracked;
+  // repo'ya asla yazılmaz). Env'siz build'lerde (CI, temiz dev) araç yoktur.
+  ...(process.env.SANITY_STUDIO_DEPLOY_TRIGGER_URL &&
+  process.env.SANITY_STUDIO_DEPLOY_TRIGGER_SECRET
+    ? {
+        tools: [
+          createDeployTool({
+            triggerUrl: process.env.SANITY_STUDIO_DEPLOY_TRIGGER_URL ?? "",
+            triggerSecret: process.env.SANITY_STUDIO_DEPLOY_TRIGGER_SECRET ?? "",
+          }),
+        ],
+      }
+    : {}),
   document: {
     // Singletons are reachable from the desk; hide them from "create new".
     newDocumentOptions: (prev) =>
