@@ -15,6 +15,8 @@ export interface SanityTarget {
 export interface SiteFeatures {
   chatbotApi: boolean;
   blog: boolean;
+  /** #429: etkinlikler sayfası — com açık; eu/nl içerik girince açılır. */
+  events: boolean;
 }
 
 /** Home page section ids rendered by the composition engine (PGT-3).
@@ -42,6 +44,7 @@ export interface SiteRoutes {
   doctors: string;
   branches: string;
   blog: string;
+  events: string;
   contact: string;
   gallery: string;
   /** Static legal segment; the document slug itself comes from the CMS. */

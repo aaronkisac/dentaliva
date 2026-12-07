@@ -2,6 +2,7 @@ import { schemaObjects } from "@dentaliva/sanity-schema";
 
 import { blogPost } from "./documents/blog-post";
 import { branch } from "./documents/branch";
+import { event } from "./documents/event";
 import { clinicPhoto } from "./documents/clinic-photo";
 import { doctor } from "./documents/doctor";
 import { faq } from "./documents/faq";
@@ -33,6 +34,7 @@ export const schemaTypes = [
   testimonial,
   legalPage,
   blogPost,
+  event,
   redirect,
   homePage,
   siteSettings,

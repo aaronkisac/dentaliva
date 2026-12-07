@@ -13,6 +13,7 @@ export const routes = {
   doctors: site.routes.doctors,
   branches: site.routes.branches,
   blog: site.routes.blog,
+  events: site.routes.events,
   contact: site.routes.contact,
   gallery: site.routes.gallery,
   legal: site.routes.legal,
@@ -23,4 +24,5 @@ export const routes = {
   doctor: (slug?: string) => (slug ? `${site.routes.doctors}/${slug}` : site.routes.doctors),
   branch: (slug?: string) => (slug ? `${site.routes.branches}/${slug}` : site.routes.branches),
   blogPost: (slug?: string) => (slug ? `${site.routes.blog}/${slug}` : site.routes.blog),
+  event: (slug?: string) => (slug ? `${site.routes.events}/${slug}` : site.routes.events),
 };

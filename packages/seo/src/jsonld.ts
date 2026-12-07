@@ -137,3 +137,30 @@ export function buildFaqJsonLd(items: FaqJsonLdItem[]): Record<string, unknown> 
     })),
   };
 }
+
+/** #429: etkinlik detay sayfası için Event varlığı (rich results). */
+export interface EventJsonLdInput {
+  name: string;
+  url: string;
+  /** ISO datetime (startDate) — Event rich result'ın ana sinyali. */
+  startDate?: string;
+  /** Prebuilt absolute image URL; omitted → alan çıkmaz. */
+  imageUrl?: string;
+  /** Serbest metin konum ("Londra, Birleşik Krallık") — Place adı olarak. */
+  locationName?: string;
+  description?: string;
+}
+
+/** Event entity from event detail data (event rich results). */
+export function buildEventJsonLd(input: EventJsonLdInput): Record<string, unknown> {
+  return {
+    "@context": "https://schema.org",
+    "@type": "Event",
+    name: input.name,
+    url: input.url,
+    ...(input.startDate ? { startDate: input.startDate } : {}),
+    ...(input.imageUrl ? { image: [input.imageUrl] } : {}),
+    ...(input.locationName ? { location: { "@type": "Place", name: input.locationName } } : {}),
+    ...(input.description ? { description: input.description } : {}),
+  };
+}

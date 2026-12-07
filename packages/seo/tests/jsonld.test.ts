@@ -4,6 +4,7 @@ import {
   buildBlogPostingJsonLd,
   buildBreadcrumbJsonLd,
   buildDentistJsonLd,
+  buildEventJsonLd,
   buildFaqJsonLd,
   buildPhysicianJsonLd,
 } from "../src/jsonld";
@@ -164,5 +165,37 @@ describe("buildBlogPostingJsonLd (DSN-101)", () => {
     expect(ld.image).toBeUndefined();
     expect(ld.datePublished).toBeUndefined();
     expect(ld.author).toBeUndefined();
+  });
+});
+
+// #429: etkinlik detayı — Event rich result varlığı.
+describe("buildEventJsonLd", () => {
+  it("builds a full Event entity with location and image", () => {
+    const ld = buildEventJsonLd({
+      name: "Londra Gülüş Buluşması",
+      url: "https://www.dentaliva.com/etkinliklerimiz/londra",
+      startDate: "2026-03-12T18:00:00Z",
+      imageUrl: "https://cdn.sanity.io/etkinlik.jpg",
+      locationName: "Londra, Birleşik Krallık",
+      description: "Yüz yüze gülüş görüşmeleri",
+    });
+    expect(ld["@context"]).toBe("https://schema.org");
+    expect(ld["@type"]).toBe("Event");
+    expect(ld.name).toBe("Londra Gülüş Buluşması");
+    expect(ld.startDate).toBe("2026-03-12T18:00:00Z");
+    expect(ld.image).toEqual(["https://cdn.sanity.io/etkinlik.jpg"]);
+    expect(ld.location).toMatchObject({ "@type": "Place", name: "Londra, Birleşik Krallık" });
+    expect(ld.description).toBe("Yüz yüze gülüş görüşmeleri");
+  });
+
+  it("omits optional fields when absent", () => {
+    const ld = buildEventJsonLd({
+      name: "Etkinlik",
+      url: "https://www.dentaliva.com/etkinliklerimiz/x",
+    });
+    expect(ld.startDate).toBeUndefined();
+    expect(ld.image).toBeUndefined();
+    expect(ld.location).toBeUndefined();
+    expect(ld.description).toBeUndefined();
   });
 });

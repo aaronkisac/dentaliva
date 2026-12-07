@@ -18,6 +18,7 @@ export const site = {
     doctors: "/onze-tandartsen",
     branches: "/onze-filialen",
     blog: "/blog",
+    events: "/evenementen",
     contact: "/contact",
     gallery: "/fotogalerij",
     legal: "/privacybeleid",
@@ -33,6 +34,8 @@ export const site = {
     // The source dentaliva.nl has no blog — the route is pruned from the export.
     chatbotApi: false,
     blog: false,
+    // #429: events page ships com-first; segment pruned until content lands.
+    events: false,
   },
   sections: {
     // DSN-98: com'un DSN-84 funnel sırası eu/nl'e de uygulanır (Aaron:

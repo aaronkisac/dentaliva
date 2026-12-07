@@ -142,6 +142,16 @@ export const siteCopy = defineType({
           title: "Blog vitrin üst etiketi (/blog)",
           type: "localeText",
         },
+        {
+          name: "eventsUpcoming",
+          title: "Yaklaşan etkinlikler başlığı (/etkinliklerimiz)",
+          type: "localeText",
+        },
+        {
+          name: "eventsPast",
+          title: "Geçmiş etkinlikler başlığı (/etkinliklerimiz)",
+          type: "localeText",
+        },
       ],
     }),
     defineField({
@@ -210,6 +220,12 @@ export const siteCopy = defineType({
           title: "Blog okuma bağlantısı",
           type: "localeText",
           description: "Blog vitrin ve kartlarındaki okuma bağlantısı metni.",
+        },
+        {
+          name: "eventDetailLink",
+          title: "Etkinlik detay bağlantısı",
+          type: "localeText",
+          description: "Etkinlik kartlarındaki detay bağlantısı metni.",
         },
       ],
     }),

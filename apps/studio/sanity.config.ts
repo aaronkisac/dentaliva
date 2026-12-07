@@ -46,6 +46,7 @@ export default defineConfig({
             S.documentTypeListItem("faq").title("SSS"),
             S.documentTypeListItem("testimonial").title("Hasta Yorumları"),
             S.documentTypeListItem("blogPost").title("Blog"),
+            S.documentTypeListItem("event").title("Etkinlikler"),
             S.documentTypeListItem("legalPage").title("Yasal Sayfalar"),
             S.documentTypeListItem("redirect").title("Yönlendirmeler"),
           ]),

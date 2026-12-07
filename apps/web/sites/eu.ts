@@ -18,6 +18,7 @@ export const site = {
     doctors: "/doctors",
     branches: "/branches",
     blog: "/blog",
+    events: "/events",
     contact: "/contact",
     gallery: "/gallery",
     legal: "/privacy",
@@ -35,6 +36,8 @@ export const site = {
     // the EU site starts without it.
     chatbotApi: false,
     blog: true,
+    // #429: events page ships com-first; segment pruned until content lands.
+    events: false,
   },
   sections: {
     // DSN-98: com'un DSN-84 funnel sırası eu/nl'e de uygulanır (Aaron:

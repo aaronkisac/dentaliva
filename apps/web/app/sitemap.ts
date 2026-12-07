@@ -31,6 +31,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     routes.contact,
     routes.legal,
     ...(site.features.blog ? [routes.blog] : []),
+    ...(site.features.events ? [routes.events] : []),
   ];
 
   // The GROQ projection returns a plain string under key "slug".
@@ -47,12 +48,16 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       }));
   };
 
-  const [treatments, doctors, branches, blog] = await Promise.all([
+  const [treatments, doctors, branches, blog, events] = await Promise.all([
     cmsEntries(`*[_type == "treatment"]{ "slug": slug.current, "updatedAt": _updatedAt }`),
     cmsEntries(`*[_type == "doctor"]{ "slug": slug.current, "updatedAt": _updatedAt }`),
     cmsEntries(`*[_type == "branch"]{ "slug": slug.current, "updatedAt": _updatedAt }`),
     site.features.blog
       ? cmsEntries(`*[_type == "blogPost"]{ "slug": slug.current, "updatedAt": _updatedAt }`)
+      : Promise.resolve([]),
+    // #429: etkinlik detayları — feature bayrağı com'da açık.
+    site.features.events
+      ? cmsEntries(`*[_type == "event"]{ "slug": slug.current, "updatedAt": _updatedAt }`)
       : Promise.resolve([]),
   ]);
 
@@ -71,6 +76,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     ...doctors.map((entry) => ({ path: routes.doctor(entry.slug), updatedAt: entry.updatedAt })),
     ...branches.map((entry) => ({ path: routes.branch(entry.slug), updatedAt: entry.updatedAt })),
     ...blog.map((entry) => ({ path: routes.blogPost(entry.slug), updatedAt: entry.updatedAt })),
+    ...events.map((entry) => ({ path: routes.event(entry.slug), updatedAt: entry.updatedAt })),
   ].map((entry) => ({
     url: `${base}${entry.path}`,
     lastModified: entry.updatedAt,
