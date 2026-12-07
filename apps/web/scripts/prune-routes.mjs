@@ -67,12 +67,15 @@ for (const segment of allSegments) {
   }
 }
 
-// Feature-flagged surfaces: the chatbot JSON contract and the blog.
+// Feature-flagged surfaces: the chatbot JSON contract, the blog and the
+// events pages (#429 — com ships events; eu/nl segments stay pruned until
+// their feature flag flips).
 if (!active.features.chatbotApi) {
   rmSync(join(outDir, "api"), { recursive: true, force: true });
   removed.push("api/");
 }
 if (!active.features.blog) pruneSegment(active.routes.blog);
+if (!active.features.events) pruneSegment(active.routes.events);
 
 // Redirect/headers files stay — they are per-deploy, generated elsewhere.
 console.log(

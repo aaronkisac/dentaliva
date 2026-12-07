@@ -1,5 +1,6 @@
 export { blogPost } from "./documents/blog-post";
 export { branch } from "./documents/branch";
+export { event } from "./documents/event";
 export { faq } from "./documents/faq";
 export { legalPage } from "./documents/legal-page";
 export { homePage } from "./documents/home-page";

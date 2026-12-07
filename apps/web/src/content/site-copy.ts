@@ -56,6 +56,9 @@ export interface SiteCopy {
     onceSonraEyebrow?: LocalizedPair;
     onceSonraHeading?: LocalizedPair;
     blogFeatured?: LocalizedPair;
+    /** #429: etkinlik listesi bölüm başlıkları. */
+    eventsUpcoming?: LocalizedPair;
+    eventsPast?: LocalizedPair;
   } | null;
   /** DSN-47: ana sayfa SSS bölümü — eyebrow, destek metni ve CTA. */
   faq?: {
@@ -87,6 +90,8 @@ export interface SiteCopy {
     treatmentMidCta?: LocalizedPair;
     /** Şube listeleme satırlarındaki detay bağlantısı (DSN-71). */
     branchDetailLink?: LocalizedPair;
+    /** Etkinlik kartlarındaki detay bağlantısı (#429). */
+    eventDetailLink?: LocalizedPair;
   } | null;
   /** Header Tedaviler menüsünün grupları — sırayla mega panel sütunlarına düşer. */
   navMenu?: Array<{

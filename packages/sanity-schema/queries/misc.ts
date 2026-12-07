@@ -51,3 +51,33 @@ export const blogBySlugQuery = defineQuery(
     seo
   }`,
 );
+
+// #429: etkinlikler — antlara dental events referansı. Liste yaklaşıkan
+// (tarih artan) ve geçmişe (tarih azalan) ayrılır; sıralama fetcher'da,
+// burada tek filtre yok (status build sırasında iki listede de lazım).
+export const eventListQuery = defineQuery(
+  `*[_type == "event"] | order(startDate asc){
+    title,
+    "slug": slug.current,
+    status,
+    startDate,
+    location,
+    excerpt,
+    coverImage { "ref": asset._ref, alt, "lqip": asset->metadata.lqip }
+  }`,
+);
+
+export const eventBySlugQuery = defineQuery(
+  `*[_type == "event" && slug.current == $slug][0]{
+    title,
+    "slug": slug.current,
+    status,
+    startDate,
+    location,
+    excerpt,
+    coverImage { ..., alt, "ref": asset._ref, "lqip": asset->metadata.lqip },
+    body,
+    "gallery": gallery[]{ "ref": asset._ref, alt, "lqip": asset->metadata.lqip },
+    seo
+  }`,
+);

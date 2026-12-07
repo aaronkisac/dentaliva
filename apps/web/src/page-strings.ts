@@ -41,6 +41,13 @@ const tr = {
   legalTitle: "KVKK Aydınlatma Metni",
   legalDescription: "Kişisel verilerin korunması aydınlatma metni",
   blogDescription: "Dentaliva blog — diş sağlığı yazıları",
+  // #429: etkinlikler — antlara referanslı sayfa ailesi.
+  eventsTitle: "Etkinlikler",
+  eventsDescription: "Dentaliva etkinlikleri — şehir buluşmaları ve kongre katılımları",
+  eventsEmpty: "Etkinlikler hazırlanıyor.",
+  eventsUpcomingHeading: "Yaklaşan Etkinlikler",
+  eventsPastHeading: "Geçmiş Etkinlikler",
+  eventsGalleryHeading: "Etkinlik Fotoğrafları",
 
   // empty / resilience states
   blogEmpty: "Yazılar hazırlanıyor.",
@@ -82,6 +89,12 @@ const en: typeof tr = {
   legalTitle: "Privacy Policy",
   legalDescription: "How we process and protect your personal data",
   blogDescription: "Dentaliva blog — oral health articles",
+  eventsTitle: "Events",
+  eventsDescription: "Dentaliva events — city meet-ups and congress appearances",
+  eventsEmpty: "Events are on their way.",
+  eventsUpcomingHeading: "Upcoming Events",
+  eventsPastHeading: "Past Events",
+  eventsGalleryHeading: "Event Photos",
 
   blogEmpty: "Articles are on their way.",
   doctorsEmpty: "Our doctor profiles are on their way.",
@@ -121,6 +134,12 @@ const nl: typeof tr = {
   legalTitle: "Privacyverklaring",
   legalDescription: "Hoe wij uw gegevens verwerken en beschermen",
   blogDescription: "Dentaliva blog — artikelen over mondgezondheid",
+  eventsTitle: "Evenementen",
+  eventsDescription: "Dentaliva evenementen — stadsbijeenkomsten en congresdeelname",
+  eventsEmpty: "Evenementen zijn onderweg.",
+  eventsUpcomingHeading: "Aankomende evenementen",
+  eventsPastHeading: "Afgelopen evenementen",
+  eventsGalleryHeading: "Evenementfoto's",
 
   blogEmpty: "Artikelen zijn onderweg.",
   doctorsEmpty: "De profielen van onze tandartsen zijn onderweg.",

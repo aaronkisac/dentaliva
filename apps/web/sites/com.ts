@@ -18,6 +18,7 @@ export const site = {
     doctors: "/hekimlerimiz",
     branches: "/subelerimiz",
     blog: "/blog",
+    events: "/etkinliklerimiz",
     contact: "/iletisim",
     gallery: "/fotograf-galerisi",
     legal: "/kvkk",
@@ -28,11 +29,14 @@ export const site = {
     { label: "Hekimlerimiz", href: "/hekimlerimiz" },
     { label: "Şubelerimiz", href: "/subelerimiz" },
     { label: "Blog", href: "/blog" },
+    { label: "Etkinlikler", href: "/etkinliklerimiz" },
     { label: "İletişim", href: "/iletisim" },
   ],
   features: {
     chatbotApi: true,
     blog: true,
+    // #429: antlara referanslı etkinlikler sayfası — veri Studio'dan girer.
+    events: true,
   },
   sections: {
     // DSN-84: funnel dokümanı sırası — 16 bölüm birebir. ticker/about/
