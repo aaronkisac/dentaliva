@@ -72,6 +72,12 @@ describe("groupUpcomingEvents (DSN-109 — antlara bölge bölümleri)", () => {
     expect(groups[0]?.id).toBe("yaklasan");
     expect(groups[0]?.items).toHaveLength(2);
   });
+
+  it("never leaks past events into upcoming groups (status guard)", () => {
+    const groups = groupUpcomingEvents([istanbul, past, older]);
+    expect(groups.map((g) => g.id)).toEqual(["bolge-istanbul"]);
+    expect(groups[0]?.items.map((e) => e.slug)).toEqual(["yaklasan"]);
+  });
 });
 
 describe("groupPastEvents (DSN-109 — yıl arşivi)", () => {
@@ -82,6 +88,11 @@ describe("groupPastEvents (DSN-109 — yıl arşivi)", () => {
     expect(groups.map((g) => g.id)).toEqual(["arsiv-2026", "arsiv-2025"]);
     expect(groups[0]?.label).toBe("2026");
     expect(groups[0]?.items).toHaveLength(1);
+  });
+
+  it("never leaks upcoming events into the archive (status guard)", () => {
+    const groups = groupPastEvents([upcoming, { ...past, status: "upcoming" }]);
+    expect(groups).toEqual([]);
   });
 });
 

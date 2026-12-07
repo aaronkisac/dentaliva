@@ -70,6 +70,7 @@ export function groupUpcomingEvents(events: EventListItem[]): EventGroup[] {
   const byRegion = new Map<string, EventListItem[]>();
   const ungrouped: EventListItem[] = [];
   for (const event of events) {
+    if (event.status === "past") continue;
     const region = t(event.region);
     if (region) {
       const bucket = byRegion.get(region) ?? [];
@@ -92,6 +93,7 @@ export function groupUpcomingEvents(events: EventListItem[]): EventGroup[] {
 export function groupPastEvents(events: EventListItem[]): EventGroup[] {
   const byYear = new Map<string, EventListItem[]>();
   for (const event of events) {
+    if (event.status !== "past") continue;
     const year = event.startDate ? String(new Date(event.startDate).getFullYear()) : "?";
     const bucket = byYear.get(year) ?? [];
     bucket.push(event);
