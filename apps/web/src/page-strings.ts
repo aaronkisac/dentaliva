@@ -48,6 +48,8 @@ const tr = {
   eventsUpcomingHeading: "Yaklaşan Etkinlikler",
   eventsPastHeading: "Geçmiş Etkinlikler",
   eventsGalleryHeading: "Etkinlik Fotoğrafları",
+  // DSN-109: sol hızlı geçiş nav etiketi (antlara "Choose Event" karşılığı).
+  eventsQuickNav: "Hızlı Geçiş",
 
   // empty / resilience states
   blogEmpty: "Yazılar hazırlanıyor.",
@@ -95,6 +97,7 @@ const en: typeof tr = {
   eventsUpcomingHeading: "Upcoming Events",
   eventsPastHeading: "Past Events",
   eventsGalleryHeading: "Event Photos",
+  eventsQuickNav: "Quick Links",
 
   blogEmpty: "Articles are on their way.",
   doctorsEmpty: "Our doctor profiles are on their way.",
@@ -140,6 +143,7 @@ const nl: typeof tr = {
   eventsUpcomingHeading: "Aankomende evenementen",
   eventsPastHeading: "Afgelopen evenementen",
   eventsGalleryHeading: "Evenementfoto's",
+  eventsQuickNav: "Snel naar",
 
   blogEmpty: "Artikelen zijn onderweg.",
   doctorsEmpty: "De profielen van onze tandartsen zijn onderweg.",

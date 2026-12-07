@@ -1,6 +1,12 @@
 import { describe, expect, it, vi } from "vitest";
 
-import { fetchEventBySlug, fetchEvents, splitEvents } from "../src/content/events";
+import {
+  eventAnchorId,
+  fetchEventBySlug,
+  fetchEvents,
+  groupPastEvents,
+  groupUpcomingEvents,
+} from "../src/content/events";
 import type { EventListItem } from "../src/content/events";
 
 const upcoming: EventListItem = {
@@ -31,18 +37,51 @@ const older: EventListItem = {
   startDate: "2025-06-01T18:00:00Z",
 };
 
-describe("splitEvents (#429)", () => {
-  it("splits by status: upcoming asc (GROQ order kept), past desc (reversed)", () => {
-    // GROQ listesi startDate asc gelir — fixture da asc sırada.
-    const { upcoming: up, past: pa } = splitEvents([older, past, upcoming, later]);
-    expect(up.map((event) => event.slug)).toEqual(["yaklasan", "daha-uzak"]);
-    expect(pa.map((event) => event.slug)).toEqual(["gecmis", "daha-eski"]);
+describe("eventAnchorId (DSN-109 — TR-duyarlı anchor id)", () => {
+  it("maps Turkish letters to ASCII anchors", () => {
+    expect(eventAnchorId("İstanbul")).toBe("istanbul");
+    expect(eventAnchorId("Başakşehir")).toBe("basaksehir");
+    expect(eventAnchorId("Doğu Anadolu")).toBe("dogu-anadolu");
+    expect(eventAnchorId("2026")).toBe("2026");
   });
 
-  it("treats a missing status as upcoming (conservative default)", () => {
-    const { upcoming: up, past: pa } = splitEvents([{ slug: "statussz" }]);
-    expect(up).toHaveLength(1);
-    expect(pa).toHaveLength(0);
+  it("strips stray punctuation from both ends", () => {
+    expect(eventAnchorId("  --İzmir--  ")).toBe("izmir");
+  });
+});
+
+describe("groupUpcomingEvents (DSN-109 — antlara bölge bölümleri)", () => {
+  const istanbul = { ...upcoming, region: { tr: "İstanbul" } };
+  const ankara = { ...later, region: { tr: "Ankara" } };
+
+  it("groups by region, ungrouped first (general section)", () => {
+    const groups = groupUpcomingEvents([
+      istanbul,
+      ankara,
+      { slug: "bölgesiz", status: "upcoming" },
+    ]);
+    expect(groups.map((g) => g.id)).toEqual(["yaklasan", "bolge-istanbul", "bolge-ankara"]);
+    expect(groups[0]?.label).toBe(""); // genel bölüm — sayfa kendi başlığını basar
+    expect(groups[1]?.label).toBe("İstanbul");
+    expect(groups[2]?.items).toHaveLength(1);
+  });
+
+  it("keeps DSN-108 single-section shape when no region is set", () => {
+    const groups = groupUpcomingEvents([upcoming, later]);
+    expect(groups).toHaveLength(1);
+    expect(groups[0]?.id).toBe("yaklasan");
+    expect(groups[0]?.items).toHaveLength(2);
+  });
+});
+
+describe("groupPastEvents (DSN-109 — yıl arşivi)", () => {
+  it("groups past events by year, newest year first", () => {
+    const e2026 = { ...past, startDate: "2026-11-14T11:00:00Z" };
+    const e2025 = { ...older, startDate: "2025-06-01T11:00:00Z" };
+    const groups = groupPastEvents([e2025, e2026]);
+    expect(groups.map((g) => g.id)).toEqual(["arsiv-2026", "arsiv-2025"]);
+    expect(groups[0]?.label).toBe("2026");
+    expect(groups[0]?.items).toHaveLength(1);
   });
 });
 
