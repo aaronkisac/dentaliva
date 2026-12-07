@@ -1,0 +1,90 @@
+# DSN-110 — CRM "Yayına Al" düğmesinin PROD kolu.
+#
+# deploy-staging.yml'ın prod aynası. Farklar:
+#   - `environment: production` — job başlamadan GitHub'da required reviewer
+#     (Aaron) onayı gerekir = prod deploy'un onay kapısı (workflow_dispatch ve
+#     repository_dispatch tetiklemeleri de bu kapıdan geçer).
+#   - v1 arşiv YOK: prod scriptleri düz build kullanır (DSN-88 arşiv
+#     koruması — arşiv staging-only, prod'a kodla girmez).
+#
+# Tetikler:
+#   - workflow_dispatch      (Actions sekmesinden elle)
+#   - repository_dispatch    (CRM "Yayına Al" düğmesi; type deploy-prod,
+#                             payload.sites = "com,eu,nl" alt kümesi)
+#
+# Secret'lar: deploy-staging.yml ile aynı (SANITY_READ_TOKEN* var,
+# CLOUDFLARE_API_TOKEN/ACCOUNT_ID DEP-4). Secret eksikse joblar yeşilce SKIP.
+name: Deploy Production
+
+on:
+  workflow_dispatch:
+  repository_dispatch:
+    types: [deploy-prod]
+
+permissions:
+  contents: read
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    # Prod onay kapısı: bu environment'ın required reviewer'ı (Aaron) job
+    # başlamadan GitHub'da onay verir; onay yoksa job hiç başlamaz.
+    environment: production
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - site: com
+            deploy: pnpm --filter @dentaliva/web deploy:prod
+            token_secret: SANITY_READ_TOKEN
+          - site: eu
+            deploy: pnpm --filter @dentaliva/web deploy:eu:prod
+            token_secret: SANITY_READ_TOKEN_EU
+          - site: nl
+            deploy: pnpm --filter @dentaliva/web deploy:nl:prod
+            token_secret: SANITY_READ_TOKEN_NL
+
+    concurrency:
+      group: deploy-prod-${{ matrix.site }}
+      cancel-in-progress: false
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Guard — site filtresi + CLOUDFLARE_API_TOKEN varlık kontrolü
+        id: guard
+        env:
+          DISPATCH_SITES: ${{ github.event.client_payload.sites || 'com,eu,nl' }}
+        run: |
+          skip="false"
+          if [ "${{ github.event_name }}" = "repository_dispatch" ]; then
+            case ",${DISPATCH_SITES}," in
+              *",${{ matrix.site }},"*) ;;
+              *) skip="true"; echo "::notice::repository_dispatch isteği ${{ matrix.site }} içermiyor — atlandı." ;;
+            esac
+          fi
+          if [ -z "${{ secrets.CLOUDFLARE_API_TOKEN }}" ]; then
+            echo "::notice::CLOUDFLARE_API_TOKEN repo secret'ı yok (DEP-4 dashboard adımı) — ${{ matrix.site }} prod deploy'u atlandı."
+            skip="true"
+          fi
+          echo "skipped=${skip}" >> "$GITHUB_OUTPUT"
+
+      - uses: pnpm/action-setup@v4
+        if: steps.guard.outputs.skipped == 'false'
+      - uses: actions/setup-node@v4
+        if: steps.guard.outputs.skipped == 'false'
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+      - name: Install
+        if: steps.guard.outputs.skipped == 'false'
+        run: pnpm install --frozen-lockfile
+
+      - name: Build + deploy (production)
+        if: steps.guard.outputs.skipped == 'false'
+        run: ${{ matrix.deploy }}
+        env:
+          SANITY_READ_TOKEN: ${{ secrets[matrix.token_secret] }}
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
