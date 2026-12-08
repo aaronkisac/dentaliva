@@ -11,6 +11,12 @@
  * Akış: POST dentaliva-deploy-trigger worker'ı → GitHub repository_dispatch
  * (deploy-staging otomatik | deploy-prod `production` environment onay
  * kapılı) → çalıştırma durumu PUBLIC GitHub API'den (anonim) poll edilir.
+ *
+ * Tasarım notu (Aaron "design çok kötü", 2026-12-08): @sanity/ui v4'te
+ * Checkbox/Radio `label` prop'unu ARTIK render etmiyor (çağıran kompoze
+ * eder) — ilk sürümde çıplak kutucuklar kaldı. Etiketler Flex+Text ile
+ * elle kompoze edildi; sayfa Box maxWidth kolonuna alındı, bölümler
+ * Label + borderlı Card gruplarına oturdu.
  */
 import * as SanityUI from "@sanity/ui";
 import { type Tool } from "sanity";
@@ -24,16 +30,25 @@ import type { ChangeEvent, ComponentType, ReactNode } from "react";
 // çalışma zamanında kusursuz; tipler burada minimuma sabitleniyor.
 // Kök neden çözülünce (TS/@sanity/ui yükseltmesi) bu blok kaldırılır.
 type UICmp<P> = ComponentType<P & { children?: ReactNode }>;
-const Stack = SanityUI.Stack as unknown as UICmp<{ space?: number }>;
+const Box = SanityUI.Box as unknown as UICmp<{
+  padding?: number;
+  paddingX?: number;
+  paddingY?: number;
+  maxWidth?: number;
+  marginTop?: number;
+  marginBottom?: number;
+}>;
 const Text = SanityUI.Text as unknown as UICmp<{
   size?: number;
   weight?: "semibold" | "regular";
   muted?: boolean;
 }>;
+const Heading = SanityUI.Heading as unknown as UICmp<{ size?: number }>;
+const Label = SanityUI.Label as unknown as UICmp<{ size?: number }>;
 const Card = SanityUI.Card as unknown as UICmp<{
   padding?: number;
   radius?: number;
-  tone?: "critical" | "transparent";
+  tone?: "critical" | "positive" | "transparent";
   border?: boolean;
 }>;
 const Button = SanityUI.Button as unknown as UICmp<{
@@ -46,24 +61,25 @@ const Button = SanityUI.Button as unknown as UICmp<{
 const Checkbox = SanityUI.Checkbox as unknown as UICmp<{
   checked: boolean;
   onChange: (e: ChangeEvent<HTMLInputElement>) => void;
-  label?: string;
 }>;
 const Radio = SanityUI.Radio as unknown as UICmp<{
   checked: boolean;
   onChange?: () => void;
   name?: string;
-  label?: string;
 }>;
-const Flex = SanityUI.Flex as unknown as UICmp<{ align?: "center"; gap?: number }>;
-const Spinner: ComponentType = SanityUI.Spinner;
+const Flex = SanityUI.Flex as unknown as UICmp<{
+  align?: "center" | "flex-end";
+  justify?: "flex-end" | "space-between";
+  gap?: number;
+}>;
 
 const GH_RUNS_API = "https://api.github.com/repos/aaronkisac/dentaliva/actions/runs";
 const POLL_MS = 5000;
 
 const SITES = [
-  { id: "com", label: "Dentaliva TR" },
-  { id: "eu", label: "Dentaliva EU" },
-  { id: "nl", label: "Dentaliva NL" },
+  { id: "com", label: "Dentaliva TR (com)" },
+  { id: "eu", label: "Dentaliva EU (en)" },
+  { id: "nl", label: "Dentaliva NL (nl)" },
 ] as const;
 
 type SiteId = (typeof SITES)[number]["id"];
@@ -186,85 +202,104 @@ function DeployTool({ triggerUrl, triggerSecret }: { triggerUrl: string; trigger
   }, [triggerUrl, triggerSecret, sites, envName, startPolling]);
 
   const busy = phase === "dispatching" || phase === "waiting" || phase === "running";
+  const tone =
+    phase === "success"
+      ? "positive"
+      : phase === "error" || phase === "failure"
+        ? "critical"
+        : "transparent";
 
   return (
-    <Card padding={4}>
-      <Stack space={4}>
-        <Text size={2} weight="semibold">
-          Siteyi yeniden derle ve yayına al
-        </Text>
-        <Text size={1} muted>
-          CRM&apos;de Publish edilen içerik, site yeniden derlenene kadar yayında görünmez (statik
-          site). Buradan derlemeyi tetiklersin.
-        </Text>
-
-        <Stack space={2}>
-          <Text size={1} weight="semibold">
-            Siteler
+    <Box paddingX={4} paddingY={5}>
+      {/* Stack.space ve Box.maxWidth bu bağlamda güvenilmez çıktı (v4 tema
+          zinciri) — kolon düz div + explicit Box marginBottom ile kuruldu. */}
+      <div style={{ maxWidth: 520 }}>
+        <Heading size={1}>Siteyi yeniden derle ve yayına al</Heading>
+        <Box marginTop={2}>
+          <Text size={1} muted>
+            CRM&apos;de Publish edilen içerik, site yeniden derlenene kadar yayında görünmez (statik
+            site). Buradan derlemeyi tetiklersin.
           </Text>
-          {SITES.map((site) => (
-            <Checkbox
-              key={site.id}
-              checked={sites.includes(site.id)}
-              onChange={(event) => toggleSite(site.id, event.target.checked)}
-              label={site.label}
-            />
-          ))}
-        </Stack>
+        </Box>
 
-        <Stack space={2}>
-          <Text size={1} weight="semibold">
-            Ortam
-          </Text>
-          <Radio
-            checked={envName === "staging"}
-            onChange={() => setEnvName("staging")}
-            name="deploy-env"
-            label="Staging (test — tek tıkla)"
-          />
-          <Radio
-            checked={envName === "prod"}
-            onChange={() => setEnvName("prod")}
-            name="deploy-env"
-            label="Prod (canlı site — GitHub'da onayın gerekir)"
-          />
-        </Stack>
+        <Box marginTop={5}>
+          <Label size={1}>Siteler</Label>
+        </Box>
+        <Box marginTop={2}>
+          <Card border padding={3} radius={2}>
+            {SITES.map((site) => (
+              <Box key={site.id} marginBottom={3}>
+                <Flex align="center" gap={3}>
+                  <Checkbox
+                    checked={sites.includes(site.id)}
+                    onChange={(event) => toggleSite(site.id, event.target.checked)}
+                  />
+                  <Text size={2}>{site.label}</Text>
+                </Flex>
+              </Box>
+            ))}
+          </Card>
+        </Box>
 
-        <Flex align="center" gap={3}>
-          <Button
-            tone={envName === "prod" ? "positive" : "primary"}
-            text={envName === "prod" ? "Prod deploy talep et" : "Yayına Al"}
-            icon={CloudIcon}
-            disabled={busy || sites.length === 0}
-            onClick={() => void dispatch()}
-          />
-          {busy && <Spinner />}
-          {phase !== "idle" && (
+        <Box marginTop={4}>
+          <Label size={1}>Ortam</Label>
+        </Box>
+        <Box marginTop={2}>
+          <Card border padding={3} radius={2}>
+            <Box marginBottom={3}>
+              <Flex align="center" gap={3}>
+                <Radio
+                  checked={envName === "staging"}
+                  onChange={() => setEnvName("staging")}
+                  name="deploy-env"
+                />
+                <Text size={2}>Staging (test — tek tıkla)</Text>
+              </Flex>
+            </Box>
+            <Flex align="center" gap={3}>
+              <Radio
+                checked={envName === "prod"}
+                onChange={() => setEnvName("prod")}
+                name="deploy-env"
+              />
+              <Text size={2}>Prod (canlı site — GitHub&apos;da onayın gerekir)</Text>
+            </Flex>
+          </Card>
+        </Box>
+
+        <Box marginTop={5}>
+          <Flex align="center" justify="space-between">
             <Text size={1} muted>
               {PHASE_TEXT[phase]}
             </Text>
-          )}
-        </Flex>
+            <Button
+              tone={envName === "prod" ? "positive" : "primary"}
+              text={envName === "prod" ? "Prod deploy talep et" : "Yayına Al"}
+              icon={CloudIcon}
+              disabled={busy || sites.length === 0}
+              onClick={() => void dispatch()}
+            />
+          </Flex>
+        </Box>
 
         {message && (
-          <Card
-            padding={3}
-            radius={2}
-            tone={phase === "error" || phase === "failure" ? "critical" : "transparent"}
-            border
-          >
-            <Text size={1}>{message}</Text>
-          </Card>
+          <Box marginTop={4}>
+            <Card padding={3} radius={2} tone={tone} border={tone === "transparent"}>
+              <Text size={1}>{message}</Text>
+            </Card>
+          </Box>
         )}
         {runUrl && (
-          <Text size={1}>
-            <a href={runUrl} target="_blank" rel="noreferrer noopener">
-              GitHub Actions çalıştırmasını aç ↗
-            </a>
-          </Text>
+          <Box marginTop={3}>
+            <Text size={1}>
+              <a href={runUrl} target="_blank" rel="noreferrer noopener">
+                GitHub Actions çalıştırmasını aç ↗
+              </a>
+            </Text>
+          </Box>
         )}
-      </Stack>
-    </Card>
+      </div>
+    </Box>
   );
 }
 
@@ -283,10 +318,3 @@ export function createDeployTool(config: DeployToolConfig): Tool {
     component: () => <DeployTool triggerUrl={triggerUrl} triggerSecret={triggerSecret} />,
   };
 }
-
-// Bilinçli olarak definePlugin KULLANILMIYOR: 'sanity' paketinden değer
-// importu, bu dosyadaki @sanity/ui props tip çözümlemesini çökertiyor
-// (aynı içerikli kopya temiz derlenirken orijinalde `space` prop'ları
-// `undefined` olarak çözülüyordu — TS2322). `tools` config anahtarı
-// doğrudan Tool[] beklediğinden Tool fabrikası yeterli; type Tool importu
-// güvende (yalnız değer importu zehirliyor).
