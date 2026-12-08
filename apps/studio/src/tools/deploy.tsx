@@ -72,6 +72,7 @@ const Flex = SanityUI.Flex as unknown as UICmp<{
   justify?: "flex-end" | "space-between";
   gap?: number;
 }>;
+const Spinner: ComponentType = SanityUI.Spinner;
 
 const GH_RUNS_API = "https://api.github.com/repos/aaronkisac/dentaliva/actions/runs";
 const POLL_MS = 5000;
@@ -81,6 +82,22 @@ const SITES = [
   { id: "eu", label: "Dentaliva EU (en)" },
   { id: "nl", label: "Dentaliva NL (nl)" },
 ] as const;
+
+// Deploy bitince "kontrol et" bağlantıları için adres haritası.
+const SITE_URLS: Record<SiteId, { staging: string; prod: string }> = {
+  com: {
+    staging: "https://dentaliva-com-staging.dentaliva.workers.dev",
+    prod: "https://dentaliva-com.dentaliva.workers.dev",
+  },
+  eu: {
+    staging: "https://dentaliva-eu-staging.dentaliva.workers.dev",
+    prod: "https://dentaliva-eu.dentaliva.workers.dev",
+  },
+  nl: {
+    staging: "https://dentaliva-nl-staging.dentaliva.workers.dev",
+    prod: "https://dentaliva-nl.dentaliva.workers.dev",
+  },
+};
 
 type SiteId = (typeof SITES)[number]["id"];
 type EnvName = "staging" | "prod";
@@ -269,9 +286,12 @@ function DeployTool({ triggerUrl, triggerSecret }: { triggerUrl: string; trigger
 
         <Box marginTop={5}>
           <Flex align="center" justify="space-between">
-            <Text size={1} muted>
-              {PHASE_TEXT[phase]}
-            </Text>
+            <Flex align="center" gap={3}>
+              {busy && <Spinner />}
+              <Text size={1} muted>
+                {PHASE_TEXT[phase]}
+              </Text>
+            </Flex>
             <Button
               tone={envName === "prod" ? "positive" : "primary"}
               text={envName === "prod" ? "Prod deploy talep et" : "Yayına Al"}
@@ -281,6 +301,33 @@ function DeployTool({ triggerUrl, triggerSecret }: { triggerUrl: string; trigger
             />
           </Flex>
         </Box>
+
+        {phase === "success" && (
+          <Box marginTop={4}>
+            <Card padding={3} radius={2} tone="positive">
+              <Text size={1} weight="semibold">
+                {envName === "prod"
+                  ? "Prod deploy tamamlandı — canlı site güncellendi ✓"
+                  : "Deploy tamamlandı — staging güncellendi ✓"}
+              </Text>
+            </Card>
+            <Box marginTop={2}>
+              <Text size={1} muted>
+                kontrol için:
+              </Text>
+              {sites.map((id) => {
+                const siteMeta = SITES.find((s) => s.id === id);
+                return (
+                  <Text key={id} size={1}>
+                    <a href={SITE_URLS[id][envName]} target="_blank" rel="noreferrer noopener">
+                      {siteMeta ? siteMeta.label : id} aç ↗
+                    </a>
+                  </Text>
+                );
+              })}
+            </Box>
+          </Box>
+        )}
 
         {message && (
           <Box marginTop={4}>
