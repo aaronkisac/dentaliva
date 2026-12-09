@@ -56,6 +56,9 @@ export const site = {
       "travelStay",
       "aftercare",
       "reviews",
+      // DSN-111: YouTube/Instagram gömüleri — veri-gated (mediaEmbeds boşsa
+      // render edilmez); öge sırası CRM dizisinden gelir.
+      "mediaEmbeds",
       "clinics",
       "doctors",
       "cta",

@@ -30,11 +30,18 @@
 // yazılmış bir gerekçeyle yapılabilir. Gerçek kullanıcı kapısı CI Lighthouse
 // perf bütçesi olmaya devam eder; bu çizgi gerçek regresyonları hâlâ
 // yakalar.
+//
+// DSN-111: 209→211. YouTube tıkla-oynat facade'i (poster butonu + state +
+// ui-strings etiketleri, DSN-111) ana sayfaya ~2KB client ekledi — ölçülen
+// tam 209'da bütçeye dayandı. Facade bilinçli bir client yüzeyidir
+// (issue #439 yönlendirmesiz sayfa-içi oynatma); alternatifsiz değil:
+// iframe'i server'da basmak uzaktan frame'i ilk boyamada yüklerdi (LCP
+// zararı) — reddedildi. 211 = ölçülen + 2KB (headroom kuralı).
 import { readFileSync } from "node:fs";
 import { gzipSync } from "node:zlib";
 import { join } from "node:path";
 
-const BUDGET_KB = Number(process.env.BUDGET_KB ?? 209);
+const BUDGET_KB = Number(process.env.BUDGET_KB ?? 211);
 const ROUTE_HTML = join(process.cwd(), "out", process.env.BUNDLE_HTML ?? "index.html");
 
 const html = readFileSync(ROUTE_HTML, "utf8");

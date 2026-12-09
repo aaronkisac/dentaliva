@@ -13,6 +13,7 @@ import { OnceSonraSection } from "./once-sonra";
 import { QuickServicesSection } from "./quick-services";
 import { ServiceTicker } from "./service-ticker";
 import { ReviewsSection, VideoTestimonialsSection } from "./testimonials";
+import { MediaEmbedsSection } from "./media-embeds";
 import { TrustStripSection } from "./trust-strip";
 import { TreatmentPathsSection } from "./treatment-paths";
 import { ReviewFormSection } from "./review-form";
@@ -116,6 +117,14 @@ export const sectionRegistry: Record<HomeSectionId, SectionRenderer> = {
       <ReviewsSection
         items={data.testimonials}
         heading={t(data.siteCopy?.sectionHeadings?.reviews)}
+      />,
+    ),
+  mediaEmbeds: (data) =>
+    reveal(
+      <MediaEmbedsSection
+        items={data.homePage?.mediaEmbeds ?? []}
+        eyebrow={t(data.siteCopy?.sectionHeadings?.mediaEmbedsEyebrow)}
+        heading={t(data.siteCopy?.sectionHeadings?.mediaEmbedsHeading)}
       />,
     ),
   clinics: (data) =>

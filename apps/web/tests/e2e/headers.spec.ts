@@ -33,9 +33,11 @@ test.describe("DEP-2: güvenlik başlıkları", () => {
       const csp = headers["content-security-policy"];
       expect(csp).toBeTruthy();
       expect(csp).toContain("default-src 'self'");
-      // Gözden geçirilmiş üçüncü taraf yüzeyleri: Turnstile + youtube-nocookie.
+      // Gözden geçirilmiş üçüncü taraf yüzeyleri: Turnstile + youtube-nocookie
+      // + Instagram embed (DSN-111 — frame-only, script-src'e eklenmedi).
       expect(csp).toContain("https://challenges.cloudflare.com");
       expect(csp).toContain("https://www.youtube-nocookie.com");
+      expect(csp).toContain("https://www.instagram.com");
       expect(csp).toContain("https://cdn.sanity.io");
       // Inline script'ler hash'le kurulur — 'unsafe-inline' scriptler için yok.
       expect(csp).toMatch(/'sha256-[A-Za-z0-9+/=]+'/);

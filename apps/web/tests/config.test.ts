@@ -76,6 +76,7 @@ describe("site config (PGT-1)", () => {
     // quickServices/gallery dokümanda yok — v1: git tag homepage-v1).
     // DSN-98: aynı sıra eu/nl'e de uygulandı (Aaron: "tüm değişiklikleri
     // diğer domainlere de uygula").
+    // DSN-111: reviews sonrası medya gömüleri (veri-gated).
     expect(site.sections.home).toEqual([
       "hero",
       "trustStrip",
@@ -88,6 +89,7 @@ describe("site config (PGT-1)", () => {
       "travelStay",
       "aftercare",
       "reviews",
+      "mediaEmbeds",
       "clinics",
       "doctors",
       "cta",

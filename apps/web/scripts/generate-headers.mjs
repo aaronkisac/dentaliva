@@ -7,6 +7,9 @@
 // blows past header-size limits. Third-party surfaces (reviewed in DEP-2):
 //   - Turnstile widget: challenges.cloudflare.com (script/frame/connect/worker)
 //   - video testimonials: www.youtube-nocookie.com (frame)
+//   - DSN-111 medya gömüleri: youtube-nocookie iframe + Instagram resmî
+//     /embed iframe (frame) + poster i.ytimg.com (img) — ikisi de sayfa
+//     içinde basılır, script-src'E Instagram JS'i EKLENMEDİ (iframe-only)
 //   - Sanity CDN images: cdn.sanity.io (img)
 import { mkdir, readFile, readdir, writeFile } from "node:fs/promises";
 import { existsSync } from "node:fs";
@@ -35,7 +38,10 @@ function cspFor(hashes) {
     "connect-src 'self' https://challenges.cloudflare.com",
     // DSN-82: maps embed'i iç çerçevede www.google.com'a sarar — o origin
     // frame-src'de yoksa harita kutusu TÜM tarayıcılarda boş kalır.
-    "frame-src https://challenges.cloudflare.com https://www.youtube-nocookie.com https://maps.google.com https://www.google.com",
+    // DSN-111: medya gömüleri — YouTube facade tıklaması youtube-nocookie
+    // iframe'i, Instagram kartı resmî /embed iframe'i sayfa içinde basar
+    // (issue #439: yönlendirme yok).
+    "frame-src https://challenges.cloudflare.com https://www.youtube-nocookie.com https://www.instagram.com https://maps.google.com https://www.google.com",
     "media-src 'self'",
     "worker-src 'self' blob:",
     "object-src 'none'",

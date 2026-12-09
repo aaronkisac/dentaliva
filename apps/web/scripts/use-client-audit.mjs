@@ -29,6 +29,9 @@ const ROOTS = [join(process.cwd()), join(process.cwd(), "..", "..", "packages", 
  * - sections/hero-carousel: hero banner dönüş saatini (active index +
  *   interval, DSN-89) tutar; slayt içerikleri server'dan children olarak
  *   gelir, tek banner'da bileşen hiç mount edilmez
+ * - components/youtube-facade: tıkla-oynat durumu (DSN-111) — ilk boyamada
+ *   yalnız poster; iframe yalnız tıklamada basılır (sayfa-içi oynatma,
+ *   yönlendirme yok; issue #439)
  * (ui/button was audited out — purely presentational, renders server-side.)
  */
 const ALLOWED = new Set(
@@ -38,6 +41,7 @@ const ALLOWED = new Set(
     "components/lightbox.tsx",
     "components/branch-gallery.tsx",
     "components/before-after-slider.tsx",
+    "components/youtube-facade.tsx",
     "components/sections/quick-services.tsx",
     "components/sections/hero-carousel.tsx",
     "components/use-track-carousel.ts",

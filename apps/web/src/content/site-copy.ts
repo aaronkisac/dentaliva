@@ -61,6 +61,9 @@ export interface SiteCopy {
     eventsPast?: LocalizedPair;
     /** DSN-109: sol hızlı geçiş nav etiketi. */
     eventsQuickNav?: LocalizedPair;
+    /** DSN-111: ana sayfa medya gömüleri bölümü başlıkları. */
+    mediaEmbedsEyebrow?: LocalizedPair;
+    mediaEmbedsHeading?: LocalizedPair;
   } | null;
   /** DSN-47: ana sayfa SSS bölümü — eyebrow, destek metni ve CTA. */
   faq?: {

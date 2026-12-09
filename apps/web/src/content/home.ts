@@ -129,6 +129,8 @@ export interface HomePageContent {
   /** Copy sweep: ekip bölümünün CMS'ten gelen başlık/copy bloğu. */
   teamSection?: HomeTeamSection;
   cta?: { title?: LocalizedPair; text?: LocalizedPair; trustLine?: LocalizedPair };
+  /** DSN-111: YouTube/Instagram gömüleri — GROQ hidden filtresi uygulanmış halde gelir. */
+  mediaEmbeds?: MediaEmbedItem[];
   /**
    * DSN-56: içerik bazlı gizle/göster — site config sırasından düşülecek
    * bölüm id'leri (HomeSectionId). Alan unset/null olduğunda hiçbir bölüm
@@ -197,6 +199,13 @@ export interface BeforeAfterImage {
   ref?: string;
   alt?: LocalizedPair;
   lqip?: string;
+}
+
+/** DSN-111: ana sayfa medya gömüsü — YouTube videosu veya Instagram gönderisi. */
+export interface MediaEmbedItem {
+  platform?: string;
+  url?: string;
+  caption?: LocalizedPair;
 }
 
 export interface BeforeAfterCase {

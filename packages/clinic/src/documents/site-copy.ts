@@ -157,6 +157,17 @@ export const siteCopy = defineType({
           title: "Etkinlikler hızlı geçiş etiketi (/etkinliklerimiz sol menü)",
           type: "localeText",
         },
+        {
+          // DSN-111: ana sayfa medya gömüleri bölümü (YouTube/Instagram).
+          name: "mediaEmbedsEyebrow",
+          title: "Medya gömüleri üst etiketi (ana sayfa)",
+          type: "localeText",
+        },
+        {
+          name: "mediaEmbedsHeading",
+          title: "Medya gömüleri başlığı (ana sayfa)",
+          type: "localeText",
+        },
       ],
     }),
     defineField({
