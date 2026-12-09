@@ -22,6 +22,7 @@
     ".": "./src/index.ts",
     "./queries": "./src/queries.ts",
     "./client": "./src/client.ts",
-    "./image-url": "./src/image-url.ts"
+    "./image-url": "./src/image-url.ts",
+    "./media-url": "./src/media-url.ts"
   }
 }

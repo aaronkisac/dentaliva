@@ -29,6 +29,11 @@ const tr = {
   googleBadge: "Google Değerlendirmeleri · 5,0",
   patientVideoAlt: "Hasta videosu",
 
+  // DSN-111: medya gömüleri (client facade + iframe başlıkları)
+  mediaPlayLabel: (caption: string) => `Videoyu oynat: ${caption}`,
+  mediaPlayFallback: "Videoyu oynat",
+  instagramEmbedAria: "Instagram gönderisi",
+
   // carousel aria labels
   doctorsRegionAria: "Uzman hekimler",
   doctorsLive: (name: string, i: number, n: number) => `Öne çıkan: ${name} (${i}/${n})`,
@@ -130,6 +135,11 @@ const en: typeof tr = {
   googleBadge: "Google Reviews · 5.0",
   patientVideoAlt: "Patient video",
 
+  // DSN-111: media embeds (client facade + iframe titles)
+  mediaPlayLabel: (caption: string) => `Play video: ${caption}`,
+  mediaPlayFallback: "Play video",
+  instagramEmbedAria: "Instagram post",
+
   doctorsRegionAria: "Our doctors",
   doctorsLive: (name, i, n) => `Featured: ${name} (${i}/${n})`,
   prevDoctors: "Previous doctors",
@@ -220,6 +230,11 @@ const nl: typeof tr = {
 
   googleBadge: "Google Reviews · 5,0",
   patientVideoAlt: "Patiëntvideo",
+
+  // DSN-111: media-embeds (client facade + iframe-titels)
+  mediaPlayLabel: (caption: string) => `Video afspelen: ${caption}`,
+  mediaPlayFallback: "Video afspelen",
+  instagramEmbedAria: "Instagram-bericht",
 
   doctorsRegionAria: "Onze tandartsen",
   doctorsLive: (name, i, n) => `Uitgelicht: ${name} (${i}/${n})`,

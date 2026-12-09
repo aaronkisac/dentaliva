@@ -88,5 +88,8 @@ export const homePageQuery = defineQuery(`*[_type == "homePage"][0]{
     "doctors": doctors[]->{ name, "slug": slug.current, title, "photo": { "ref": photo.asset._ref, "alt": photo.alt }, "lqip": photo.asset->metadata.lqip }
   },
   cta,
+  // DSN-111: YouTube/Instagram gömüleri — [@.hidden != true] öge bazlı Gizle
+  // (DSN-56 deseni); dizi sırası sayfa sırasıdır (Studio sürükle-bırak).
+  "mediaEmbeds": mediaEmbeds[@.hidden != true]{ platform, url, caption },
   hiddenSections
 }`);

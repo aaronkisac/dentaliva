@@ -2,6 +2,7 @@ import { defineField, defineType } from "sanity";
 
 import { HOME_SECTION_OPTIONS } from "@dentaliva/config/home-sections";
 import { studioLocale } from "@dentaliva/sanity-schema";
+import { parseMediaEmbedUrl } from "@dentaliva/sanity-schema/media-url";
 
 /** Singleton: home page section content (section order comes from site config). */
 export const homePage = defineType({
@@ -571,6 +572,95 @@ export const homePage = defineType({
           name: "trustLine",
           title: "Güven satırı (gizlilik/yanıt kanalı notu)",
           type: "localeText",
+        },
+      ],
+    }),
+    defineField({
+      // DSN-111: YouTube videoları + Instagram gönderileri — sayfa içinde
+      // oynatılır (issue #439: sayfadan yönlendirme YOK). Dizi sırası sayfa
+      // sırasıdır (Studio'da sürükle-bırak); 'Gizle' işaretli öge sitede
+      // düşer, CRM'de kalır; liste boşsa bölüm hiç render edilmez.
+      name: "mediaEmbeds",
+      title: "Medya gömüleri (YouTube / Instagram)",
+      description:
+        "Ana sayfada gösterilecek YouTube videoları ve Instagram gönderileri. Video/gönderi sayfadan çıkmadan, sayfa içinde izlenir. Öğeleri sürükleyerek sıralamayı değiştirin; 'Gizle' işaretli öğe sitede görünmez (burada kalır). Liste boşsa bölüm gösterilmez.",
+      type: "array",
+      validation: (rule) => rule.max(12),
+      of: [
+        {
+          type: "object",
+          name: "mediaEmbed",
+          fields: [
+            {
+              name: "platform",
+              title: "Platform",
+              type: "string",
+              options: {
+                list: [
+                  { title: "YouTube videosu", value: "youtube" },
+                  { title: "Instagram gönderisi / reels", value: "instagram" },
+                ],
+              },
+              initialValue: "youtube",
+              validation: (rule) => rule.required(),
+            },
+            {
+              name: "url",
+              title: "Gömü adresi",
+              description:
+                "YouTube: watch / youtu.be / shorts bağlantısı (ya da doğrudan video kimliği). Instagram: gönderi veya reels bağlantısı (örn. https://www.instagram.com/p/XXXX/). Tanınmayan adres reddedilir.",
+              type: "url",
+              validation: (rule) =>
+                rule.required().custom((value, context) => {
+                  const platform = (context?.parent as { platform?: string } | undefined)?.platform;
+                  const raw = typeof value === "string" ? value : "";
+                  if (parseMediaEmbedUrl(platform, raw)) return true;
+                  return platform === "instagram"
+                    ? "Geçerli bir Instagram gönderi/reels bağlantısı girin (örn. https://www.instagram.com/p/XXXX/)."
+                    : "Geçerli bir YouTube bağlantısı girin (örn. https://www.youtube.com/watch?v=XXXX) ya da doğrudan video kimliği.";
+                }),
+            },
+            { name: "caption", title: "Başlık / alt yazı", type: "localeString" },
+            {
+              // DSN-56 deseni: öge bazlı gizle/göster — öge siteden düşer,
+              // CRM'de kalır (hiddenSections bölüm bazlı kardeşi).
+              name: "hidden",
+              title: "Gizle",
+              type: "boolean",
+              initialValue: false,
+            },
+          ],
+          preview: {
+            select: {
+              platform: "platform",
+              caption: `caption.${studioLocale}`,
+              url: "url",
+            },
+            prepare: (value: Record<string, unknown> = {}) => {
+              const labels: Record<string, string> = {
+                youtube: "YouTube",
+                instagram: "Instagram",
+              };
+              const platform = typeof value.platform === "string" ? value.platform : "";
+              const url = typeof value.url === "string" ? value.url : "";
+              const recognized = Boolean(parseMediaEmbedUrl(platform, url));
+              const status = !url
+                ? "adres girilmedi"
+                : recognized
+                  ? "adres tanındı"
+                  : "adres TANINMADI";
+              return {
+                title:
+                  typeof value.caption === "string" && value.caption
+                    ? value.caption
+                    : "(başlıksız medya)",
+                subtitle: [
+                  platform ? (labels[platform] ?? platform) : "platform seçilmedi",
+                  status,
+                ].join(" · "),
+              };
+            },
+          },
         },
       ],
     }),
