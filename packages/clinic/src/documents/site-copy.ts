@@ -8,6 +8,12 @@ import { defineField, defineType } from "sanity";
  * Düzen (2026-12-09): belge sekme grupları + sectionHeadings içinde
  * Anasayfa/İç Sayfalar alt sekmeleri. Alan adları ve veri şekli DEĞİŞMEDİ —
  * yalnız Studio sunumu (groups/group başlıkları).
+ *
+ * Sanity 6.16 sınırlaması: üyesi YALNIZ array tipinde alan olan grubun
+ * sekmesi çizilmez (array alan grup içinde render olur ama sekmeyi
+ * kendisi tetikleyemez) — bu yüzden navMenu (array) "arayuz" grubunda,
+ * ui (object) ile birlikte. Yeni grup eklerken en az bir object alanı
+ * üye yap.
  */
 export const siteCopy = defineType({
   name: "siteCopy",
@@ -16,7 +22,6 @@ export const siteCopy = defineType({
   groups: [
     { name: "anasayfa", title: "Anasayfa", default: true },
     { name: "basliklar", title: "Bölüm Başlıkları" },
-    { name: "menu", title: "Menü" },
     { name: "footer", title: "Footer" },
     { name: "arayuz", title: "Arayüz" },
   ],
@@ -333,7 +338,7 @@ export const siteCopy = defineType({
     defineField({
       name: "navMenu",
       title: "Tedaviler menüsü (header açılır menü)",
-      group: "menu",
+      group: "arayuz",
       description:
         "Header'daki Tedaviler menüsünün grupları — sırayla sütunlara düşer. Başlıksız grup, başlıklı sütunların altına hizalanır. Menü boşsa Tedaviler bağlantısı düz kalır (açılmaz).",
       type: "array",
