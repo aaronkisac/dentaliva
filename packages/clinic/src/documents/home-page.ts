@@ -679,6 +679,22 @@ export const homePage = defineType({
         list: HOME_SECTION_OPTIONS,
       },
     }),
+    defineField({
+      // DSN-114: bölüm sırası — doluysa site config sırasını override eder.
+      // Bilinmeyen/budanmış id düşer, config'de olup listede eksik olan bölüm
+      // kod sırasının sonuna eklenir; boş liste = kod sırası aynen.
+      // Bölümü SAYFADAN ÇIKARMAK bu alanın değil hiddenSections'ın işi.
+      name: "sectionsOrder",
+      title: "Bölüm sırası",
+      description:
+        "Bölümlerin sayfadaki görüntülenme sırası. İstediğiniz sırayla ekleyin: listede olmayan bölümler varsayılan sıranın sonuna eklenir, 'Gizlenen bölümler'de seçililer yine gösterilmez. Liste boşsa varsayılan sıra geçerli. Değişiklik, yayına alma (deploy) sonrası sitede görünür.",
+      type: "array",
+      of: [{ type: "string" }],
+      options: {
+        list: HOME_SECTION_OPTIONS,
+      },
+      validation: (rule) => rule.unique(),
+    }),
   ],
   preview: { select: { title: "hero.headline.tr" } },
 });

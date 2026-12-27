@@ -137,6 +137,12 @@ export interface HomePageContent {
    * gizlenmez.
    */
   hiddenSections?: string[];
+  /**
+   * DSN-114: bölüm sırası override'u — doluysa site config sırasını
+   * değiştirir (config'de olmayan id düşer, eksik id config sırasıyla
+   * sona eklenir; GROQ unset dönerken null basar). Boş/null = kod sırası.
+   */
+  sectionsOrder?: string[] | null;
 }
 
 export interface SiteSettingsLite {
