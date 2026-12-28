@@ -9,8 +9,28 @@ import { uiString } from "../src/ui-strings";
  * (uzaktan iframe YOK — ana sayfa onlarca uzaktan frame ile açılmaz, LCP
  * korunur); tıklamada youtube-nocookie iframe SAYFA İÇİNDE açılır. Bilinçli
  * olarak <a> yok, target=_blank yok — sayfa asla yönlendirmez (issue #439).
+ *
+ * DSN-116: A düzeninin kart dili — beyaz halka oynat düğmesi (orijinal site
+ * referansı), sol üstte platform etiketi, sağ altta İZLE çıkartması, sol
+ * altta başlık. Chrome'lar isteğe bağlıdır; verilmezse yalnız poster + halka
+ * basılır.
  */
-export function YouTubeFacade({ id, title }: { id: string; title?: string }) {
+export function YouTubeFacade({
+  id,
+  title,
+  badge,
+  tag,
+  caption,
+}: {
+  id: string;
+  title?: string;
+  /** Sağ alttaki çıkartma metni (örn. "İzle"). */
+  badge?: string;
+  /** Sol üstteki platform etiketi (örn. "YouTube"). */
+  tag?: string;
+  /** Sol alttaki başlık — poster üzerindeki kısa metin. */
+  caption?: string;
+}) {
   const [playing, setPlaying] = useState(false);
   const label = title ? uiString("mediaPlayLabel")(title) : uiString("mediaPlayFallback");
   if (playing) {
@@ -44,13 +64,34 @@ export function YouTubeFacade({ id, title }: { id: string; title?: string }) {
         aria-hidden="true"
         className="absolute inset-0 bg-gradient-to-t from-navy/70 via-navy/15 to-transparent"
       />
+      {tag ? (
+        <span className="absolute left-3 top-3 inline-flex items-center gap-1.5 rounded-full bg-navy/75 px-2.5 py-1 font-sans text-[11px] font-semibold uppercase tracking-widest text-white/90">
+          <svg viewBox="0 0 24 24" aria-hidden="true" className="h-3 w-3 fill-current">
+            <path d="M21.6 7.2a2.5 2.5 0 0 0-1.76-1.77C18.28 5 12 5 12 5s-6.28 0-7.84.43A2.5 2.5 0 0 0 2.4 7.2A26 26 0 0 0 2 12a26 26 0 0 0 .4 4.8 2.5 2.5 0 0 0 1.76 1.77C5.72 19 12 19 12 19s6.28 0 7.84-.43a2.5 2.5 0 0 0 1.76-1.77A26 26 0 0 0 22 12a26 26 0 0 0-.4-4.8ZM10 15V9l5.2 3Z" />
+          </svg>
+          {tag}
+        </span>
+      ) : null}
       <span aria-hidden="true" className="absolute inset-0 flex items-center justify-center">
-        <span className="flex h-16 w-16 items-center justify-center rounded-full bg-gold text-navy shadow-[var(--dvn-shadow-lift)] transition-transform duration-300 group-hover:scale-110 group-focus-visible:scale-110">
+        <span className="flex h-16 w-16 items-center justify-center rounded-full border-2 border-white/90 bg-navy/30 text-white transition-all duration-300 group-hover:border-gold-soft group-hover:bg-gold group-focus-visible:border-gold-soft group-focus-visible:bg-gold">
           <svg viewBox="0 0 24 24" aria-hidden="true" className="ml-1 h-7 w-7 fill-current">
             <path d="M8 5v14l11-7z" />
           </svg>
         </span>
       </span>
+      {caption ? (
+        <span className="absolute bottom-3.5 left-4 right-24 text-left font-sans text-[13px] font-semibold leading-snug text-white [text-shadow:0_1px_8px_rgba(28,22,16,0.55)]">
+          {caption}
+        </span>
+      ) : null}
+      {badge ? (
+        <span className="absolute bottom-4 right-0 inline-flex items-center gap-2 border-l-[3px] border-gold bg-navy px-3 py-2 font-sans text-[11px] font-bold uppercase tracking-[0.16em] text-white shadow-[var(--dvn-shadow-soft)] transition-transform duration-300 group-hover:-translate-x-1">
+          <svg viewBox="0 0 24 24" aria-hidden="true" className="h-3.5 w-3.5 fill-gold">
+            <path d="M8 5v14l11-7z" />
+          </svg>
+          {badge}
+        </span>
+      ) : null}
     </button>
   );
 }

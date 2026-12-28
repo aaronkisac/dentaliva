@@ -33,6 +33,10 @@ const tr = {
   mediaPlayLabel: (caption: string) => `Videoyu oynat: ${caption}`,
   mediaPlayFallback: "Videoyu oynat",
   instagramEmbedAria: "Instagram gönderisi",
+  // DSN-116: video ızgarası + limit düğmesi etiketleri
+  mediaIzleBadge: "İzle",
+  mediaShowMore: "Daha Fazlasını Keşfedin",
+  mediaShowLess: "Daha Az Göster",
 
   // carousel aria labels
   doctorsRegionAria: "Uzman hekimler",
@@ -139,6 +143,10 @@ const en: typeof tr = {
   mediaPlayLabel: (caption: string) => `Play video: ${caption}`,
   mediaPlayFallback: "Play video",
   instagramEmbedAria: "Instagram post",
+  // DSN-116: video grid + limit button labels
+  mediaIzleBadge: "Play",
+  mediaShowMore: "Discover More",
+  mediaShowLess: "Show Less",
 
   doctorsRegionAria: "Our doctors",
   doctorsLive: (name, i, n) => `Featured: ${name} (${i}/${n})`,
@@ -235,6 +243,10 @@ const nl: typeof tr = {
   mediaPlayLabel: (caption: string) => `Video afspelen: ${caption}`,
   mediaPlayFallback: "Video afspelen",
   instagramEmbedAria: "Instagram-bericht",
+  // DSN-116: videoraster + limietknop labels
+  mediaIzleBadge: "Bekijk",
+  mediaShowMore: "Ontdek meer",
+  mediaShowLess: "Toon minder",
 
   doctorsRegionAria: "Onze tandartsen",
   doctorsLive: (name, i, n) => `Uitgelicht: ${name} (${i}/${n})`,

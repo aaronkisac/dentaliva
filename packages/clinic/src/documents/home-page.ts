@@ -576,54 +576,41 @@ export const homePage = defineType({
       ],
     }),
     defineField({
-      // DSN-111: YouTube videoları + Instagram gönderileri — sayfa içinde
-      // oynatılır (issue #439: sayfadan yönlendirme YOK). Dizi sırası sayfa
-      // sırasıdır (Studio'da sürükle-bırak); 'Gizle' işaretli öge sitede
-      // düşer, CRM'de kalır; liste boşsa bölüm hiç render edilmez.
-      name: "mediaEmbeds",
-      title: "Medya gömüleri (YouTube / Instagram)",
+      // DSN-116 (issue #451): Aaron "youtube ve instagramdakileri ayiralim;
+      // CRM'de listeleyip kısıtlamayla ana sayfaya embed edelim" — DSN-111'in
+      // tek karışık mediaEmbeds dizisi İKİ ayrı listeye + liste başına
+      // "anasayfa limiti"ne bölündü. Eski mediaEmbeds alanı formdan kalktı
+      // (dataset verisi durur; DSN-95 A-grubu deseni). videoTestimonials'ın
+      // hâlâ dışarı linklediği 6 gerçek hasta videosu videoEmbeds'e taşınır
+      // (packages/migration/seed-com-media-separation.mjs) — böylece tek
+      // CRM listesinden yönetilir ve sayfa içinde oynar (issue #439).
+      // Öge bazlı Gizle (DSN-56 deseni) ve sürükle-bırak sıra korunur.
+      name: "videoEmbeds",
+      title: "YouTube videoları",
       description:
-        "Ana sayfada gösterilecek YouTube videoları ve Instagram gönderileri. Video/gönderi sayfadan çıkmadan, sayfa içinde izlenir. Öğeleri sürükleyerek sıralamayı değiştirin; 'Gizle' işaretli öğe sitede görünmez (burada kalır). Liste boşsa bölüm gösterilmez.",
+        "Ana sayfadaki hasta video ızgarası. Videolar sayfadan çıkmadan, sayfa içinde izlenir. Öğeleri sürükleyerek sıralayın; 'Gizle' işaretli öğe sitede görünmez (burada kalır). 'Anasayfa limiti' kaç videonun doğrudan görüneceğini belirler; kalanı 'Daha Fazlasını Keşfedin' düğmesiyle açılır.",
       type: "array",
       validation: (rule) => rule.max(12),
       of: [
         {
           type: "object",
-          name: "mediaEmbed",
+          name: "videoEmbedItem",
           fields: [
             {
-              name: "platform",
-              title: "Platform",
-              type: "string",
-              options: {
-                list: [
-                  { title: "YouTube videosu", value: "youtube" },
-                  { title: "Instagram gönderisi / reels", value: "instagram" },
-                ],
-              },
-              initialValue: "youtube",
-              validation: (rule) => rule.required(),
-            },
-            {
               name: "url",
-              title: "Gömü adresi",
+              title: "YouTube adresi",
               description:
-                "YouTube: watch / youtu.be / shorts bağlantısı (ya da doğrudan video kimliği). Instagram: gönderi veya reels bağlantısı (örn. https://www.instagram.com/p/XXXX/). Tanınmayan adres reddedilir.",
+                "watch / youtu.be / shorts bağlantısı ya da doğrudan video kimliği (örn. https://www.youtube.com/watch?v=XXXX). Tanınmayan adres reddedilir.",
               type: "url",
               validation: (rule) =>
-                rule.required().custom((value, context) => {
-                  const platform = (context?.parent as { platform?: string } | undefined)?.platform;
+                rule.required().custom((value) => {
                   const raw = typeof value === "string" ? value : "";
-                  if (parseMediaEmbedUrl(platform, raw)) return true;
-                  return platform === "instagram"
-                    ? "Geçerli bir Instagram gönderi/reels bağlantısı girin (örn. https://www.instagram.com/p/XXXX/)."
-                    : "Geçerli bir YouTube bağlantısı girin (örn. https://www.youtube.com/watch?v=XXXX) ya da doğrudan video kimliği.";
+                  if (parseMediaEmbedUrl("youtube", raw)) return true;
+                  return "Geçerli bir YouTube bağlantısı girin (örn. https://www.youtube.com/watch?v=XXXX) ya da doğrudan video kimliği.";
                 }),
             },
-            { name: "caption", title: "Başlık / alt yazı", type: "localeString" },
+            { name: "caption", title: "Başlık", type: "localeString" },
             {
-              // DSN-56 deseni: öge bazlı gizle/göster — öge siteden düşer,
-              // CRM'de kalır (hiddenSections bölüm bazlı kardeşi).
               name: "hidden",
               title: "Gizle",
               type: "boolean",
@@ -632,18 +619,12 @@ export const homePage = defineType({
           ],
           preview: {
             select: {
-              platform: "platform",
               caption: `caption.${studioLocale}`,
               url: "url",
             },
             prepare: (value: Record<string, unknown> = {}) => {
-              const labels: Record<string, string> = {
-                youtube: "YouTube",
-                instagram: "Instagram",
-              };
-              const platform = typeof value.platform === "string" ? value.platform : "";
               const url = typeof value.url === "string" ? value.url : "";
-              const recognized = Boolean(parseMediaEmbedUrl(platform, url));
+              const recognized = Boolean(parseMediaEmbedUrl("youtube", url));
               const status = !url
                 ? "adres girilmedi"
                 : recognized
@@ -653,16 +634,88 @@ export const homePage = defineType({
                 title:
                   typeof value.caption === "string" && value.caption
                     ? value.caption
-                    : "(başlıksız medya)",
-                subtitle: [
-                  platform ? (labels[platform] ?? platform) : "platform seçilmedi",
-                  status,
-                ].join(" · "),
+                    : "(başlıksız video)",
+                subtitle: `YouTube · ${status}`,
               };
             },
           },
         },
       ],
+    }),
+    defineField({
+      name: "videoEmbedsLimit",
+      title: "Anasayfa limiti (YouTube)",
+      description:
+        "Video ızgarasında doğrudan görünecek YouTube videosu sayısı. Daha fazlası 'Daha Fazlasını Keşfedin' düğmesiyle aynı bölümde açılır.",
+      type: "number",
+      validation: (rule) => rule.required().min(1).max(12),
+      initialValue: 3,
+    }),
+    defineField({
+      name: "instagramEmbeds",
+      title: "Instagram gönderileri",
+      description:
+        "Video ızgarasının altındaki Instagram şeridi. Gönderi/reels sayfadan çıkmadan, sayfa içinde gösterilir. Öğeleri sürükleyerek sıralayın; 'Gizle' işaretli öğe sitede görünmez (burada kalır).",
+      type: "array",
+      validation: (rule) => rule.max(6),
+      of: [
+        {
+          type: "object",
+          name: "instagramEmbedItem",
+          fields: [
+            {
+              name: "url",
+              title: "Instagram adresi",
+              description:
+                "Gönderi veya reels bağlantısı (örn. https://www.instagram.com/p/XXXX/). Tanınmayan adres reddedilir.",
+              type: "url",
+              validation: (rule) =>
+                rule.required().custom((value) => {
+                  const raw = typeof value === "string" ? value : "";
+                  if (parseMediaEmbedUrl("instagram", raw)) return true;
+                  return "Geçerli bir Instagram gönderi/reels bağlantısı girin (örn. https://www.instagram.com/p/XXXX/).";
+                }),
+            },
+            { name: "caption", title: "Başlık / alt yazı", type: "localeString" },
+            {
+              name: "hidden",
+              title: "Gizle",
+              type: "boolean",
+              initialValue: false,
+            },
+          ],
+          preview: {
+            select: {
+              caption: `caption.${studioLocale}`,
+              url: "url",
+            },
+            prepare: (value: Record<string, unknown> = {}) => {
+              const url = typeof value.url === "string" ? value.url : "";
+              const recognized = Boolean(parseMediaEmbedUrl("instagram", url));
+              const status = !url
+                ? "adres girilmedi"
+                : recognized
+                  ? "adres tanındı"
+                  : "adres TANINMADI";
+              return {
+                title:
+                  typeof value.caption === "string" && value.caption
+                    ? value.caption
+                    : "(başlıksız gönderi)",
+                subtitle: `Instagram · ${status}`,
+              };
+            },
+          },
+        },
+      ],
+    }),
+    defineField({
+      name: "instagramEmbedsLimit",
+      title: "Anasayfa limiti (Instagram)",
+      description: "Instagram şeridinde gösterilecek gönderi sayısı. 0 = şerit hiç gösterilmez.",
+      type: "number",
+      validation: (rule) => rule.required().min(0).max(6),
+      initialValue: 1,
     }),
     defineField({
       // DSN-56: içerik bazlı gizle/göster — bölüm verisi CRM'de kalır, yalnız
