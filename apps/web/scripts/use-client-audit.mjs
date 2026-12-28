@@ -32,6 +32,10 @@ const ROOTS = [join(process.cwd()), join(process.cwd(), "..", "..", "packages", 
  * - components/youtube-facade: tıkla-oynat durumu (DSN-111) — ilk boyamada
  *   yalnız poster; iframe yalnız tıklamada basılır (sayfa-içi oynatma,
  *   yönlendirme yok; issue #439)
+ * - components/media-grid: video ızgarasının limit/genişletme durumu
+ *   (DSN-116) — CRM "anasayfa limiti"ni aşan kartları gizler, "Daha Fazlasını
+ *   Keşfedin" ile AYNI bölümde açar; kart içerikleri server'dan children
+ *   olarak gelir, limit aşılmıyorsa düğme hiç basılmaz
  * (ui/button was audited out — purely presentational, renders server-side.)
  */
 const ALLOWED = new Set(
@@ -42,6 +46,7 @@ const ALLOWED = new Set(
     "components/branch-gallery.tsx",
     "components/before-after-slider.tsx",
     "components/youtube-facade.tsx",
+    "components/media-grid.tsx",
     "components/sections/quick-services.tsx",
     "components/sections/hero-carousel.tsx",
     "components/use-track-carousel.ts",

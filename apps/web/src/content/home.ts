@@ -130,8 +130,14 @@ export interface HomePageContent {
   /** Copy sweep: ekip bölümünün CMS'ten gelen başlık/copy bloğu. */
   teamSection?: HomeTeamSection;
   cta?: { title?: LocalizedPair; text?: LocalizedPair; trustLine?: LocalizedPair };
-  /** DSN-111: YouTube/Instagram gömüleri — GROQ hidden filtresi uygulanmış halde gelir. */
-  mediaEmbeds?: MediaEmbedItem[];
+  /** DSN-116: YouTube ızgarası — GROQ hidden filtresiyle gelir (öge sırası CRM). */
+  videoEmbeds?: MediaEmbedItem[];
+  /** DSN-116: ızgarada doğrudan görünen video sayısı; kalanı buton açar. Boşsa 3. */
+  videoEmbedsLimit?: number;
+  /** DSN-116: Instagram şeridi — GROQ hidden filtresiyle gelir. */
+  instagramEmbeds?: MediaEmbedItem[];
+  /** DSN-116: şeritte gösterilen gönderi sayısı (0 = şerit yok). Boşsa 1. */
+  instagramEmbedsLimit?: number;
   /**
    * DSN-56: içerik bazlı gizle/göster — site config sırasından düşülecek
    * bölüm id'leri (HomeSectionId). Alan unset/null olduğunda hiçbir bölüm
@@ -210,9 +216,8 @@ export interface BeforeAfterImage {
   lqip?: string;
 }
 
-/** DSN-111: ana sayfa medya gömüsü — YouTube videosu veya Instagram gönderisi. */
+/** DSN-116: ana sayfa medya ögesi — video ızgarası ya da Instagram şeridi. */
 export interface MediaEmbedItem {
-  platform?: string;
   url?: string;
   caption?: LocalizedPair;
 }

@@ -192,14 +192,36 @@ export const siteCopy = defineType({
           group: "anasayfa",
         },
         {
-          name: "mediaEmbedsEyebrow",
-          title: "Medya gömüleri üst etiketi",
+          // DSN-116: medya bölümü iki alt bloğa ayrıldı — YouTube ızgarası
+          // (eyebrow + başlık + lead) ve Instagram şeridi (eyebrow + başlık).
+          // Eski mediaEmbedsEyebrow/Heading anahtarları kalktı (formdan;
+          // dataset verisi durur).
+          name: "mediaVideosEyebrow",
+          title: "Video ızgarası üst etiketi",
           type: "localeText",
           group: "anasayfa",
         },
         {
-          name: "mediaEmbedsHeading",
-          title: "Medya gömüleri başlığı",
+          name: "mediaVideosHeading",
+          title: "Video ızgarası başlığı",
+          type: "localeText",
+          group: "anasayfa",
+        },
+        {
+          name: "mediaVideosLead",
+          title: "Video ızgarası açıklaması",
+          type: "localeText",
+          group: "anasayfa",
+        },
+        {
+          name: "mediaInstagramEyebrow",
+          title: "Instagram şeridi üst etiketi",
+          type: "localeText",
+          group: "anasayfa",
+        },
+        {
+          name: "mediaInstagramHeading",
+          title: "Instagram şeridi başlığı",
           type: "localeText",
           group: "anasayfa",
         },

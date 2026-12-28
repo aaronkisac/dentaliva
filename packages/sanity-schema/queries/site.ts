@@ -92,9 +92,14 @@ export const homePageQuery = defineQuery(`*[_type == "homePage"][0]{
     "doctors": doctors[]->{ name, "slug": slug.current, title, "photo": { "ref": photo.asset._ref, "alt": photo.alt }, "lqip": photo.asset->metadata.lqip }
   },
   cta,
-  // DSN-111: YouTube/Instagram gömüleri — [@.hidden != true] öge bazlı Gizle
-  // (DSN-56 deseni); dizi sırası sayfa sırasıdır (Studio sürükle-bırak).
-  "mediaEmbeds": mediaEmbeds[@.hidden != true]{ platform, url, caption },
+  // DSN-116: iki ayrı liste — YouTube ızgarası + Instagram şeridi. Öge bazlı
+  // Gizle [@.hidden != true] (DSN-56 deseni) korunur; dizi sırası sayfa
+  // sırasıdır (Studio sürükle-bırak). Limit alanlarını web splitByLimit ile
+  // uygular (alan boşsa web fallback'i devreye girer).
+  "videoEmbeds": videoEmbeds[@.hidden != true]{ url, caption },
+  "videoEmbedsLimit": videoEmbedsLimit,
+  "instagramEmbeds": instagramEmbeds[@.hidden != true]{ url, caption },
+  "instagramEmbedsLimit": instagramEmbedsLimit,
   hiddenSections,
   // DSN-114: CRM bölüm sırası — boş/null ise site config sırası aynen geçerli.
   sectionsOrder

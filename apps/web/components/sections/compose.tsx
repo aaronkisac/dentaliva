@@ -123,9 +123,15 @@ export const sectionRegistry: Record<HomeSectionId, SectionRenderer> = {
   mediaEmbeds: (data) =>
     reveal(
       <MediaEmbedsSection
-        items={data.homePage?.mediaEmbeds ?? []}
-        eyebrow={t(data.siteCopy?.sectionHeadings?.mediaEmbedsEyebrow)}
-        heading={t(data.siteCopy?.sectionHeadings?.mediaEmbedsHeading)}
+        videos={data.homePage?.videoEmbeds ?? []}
+        videoLimit={data.homePage?.videoEmbedsLimit}
+        instagram={data.homePage?.instagramEmbeds ?? []}
+        instagramLimit={data.homePage?.instagramEmbedsLimit}
+        eyebrow={t(data.siteCopy?.sectionHeadings?.mediaVideosEyebrow)}
+        heading={t(data.siteCopy?.sectionHeadings?.mediaVideosHeading)}
+        lead={t(data.siteCopy?.sectionHeadings?.mediaVideosLead)}
+        instagramEyebrow={t(data.siteCopy?.sectionHeadings?.mediaInstagramEyebrow)}
+        instagramHeading={t(data.siteCopy?.sectionHeadings?.mediaInstagramHeading)}
       />,
     ),
   clinics: (data) =>
