@@ -1,2 +1,2 @@
 /** dentaliva.eu segment (INT-6) — see ../services/page.tsx for the rationale. */
-export { default, metadata } from "../subelerimiz/page";
+export { default, generateMetadata } from "../subelerimiz/page";

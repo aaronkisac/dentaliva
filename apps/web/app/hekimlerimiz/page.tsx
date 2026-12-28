@@ -10,14 +10,19 @@ import { fetchSiteCopy } from "../../src/content/site-copy";
 import { readClient } from "../../src/sanity";
 import { pageMetadata } from "../../src/seo";
 import { pageString } from "../../src/page-strings";
+import { listingSeo } from "../../src/seo-copy";
 import { routes } from "../../src/routes";
 
-export const metadata: Metadata = pageMetadata({
-  path: routes.doctors,
-  title: pageString("doctorsTitle"),
-  description: "Dentaliva hekim kadrosu",
-  alternateKey: "doctors",
-});
+// DSN-113: meta'lar siteCopy SEO sekmesinden — boşsa page-strings fallback.
+export async function generateMetadata(): Promise<Metadata> {
+  const seo = listingSeo(await fetchSiteCopy(readClient), "doctors");
+  return pageMetadata({
+    path: routes.doctors,
+    title: seo.title || pageString("doctorsTitle"),
+    description: seo.description || "Dentaliva hekim kadrosu",
+    alternateKey: "doctors",
+  });
+}
 
 export default async function DoctorsPage() {
   // DSN-69: hero lead siteCopy'den (yoksa satır render edilmez).

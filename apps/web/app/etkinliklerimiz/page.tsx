@@ -5,7 +5,6 @@ import { Reveal, Section, Text } from "@dentaliva/ui";
 import { PageHero } from "../../components/page-hero";
 import { CtaBand } from "../../components/cta-band";
 import { EventCard } from "../../components/event-card";
-import { pageString } from "../../src/page-strings";
 import { t } from "../../src/i18n";
 
 import {
@@ -18,13 +17,19 @@ import { fetchHomePageDocument, fetchSiteSettings } from "../../src/content/home
 import { fetchSiteCopy } from "../../src/content/site-copy";
 import { readClient } from "../../src/sanity";
 import { pageMetadata } from "../../src/seo";
+import { pageString } from "../../src/page-strings";
+import { listingSeo } from "../../src/seo-copy";
 import { routes } from "../../src/routes";
 
-export const metadata: Metadata = pageMetadata({
-  path: routes.events,
-  title: pageString("eventsTitle"),
-  description: pageString("eventsDescription"),
-});
+// DSN-113: meta'lar siteCopy SEO sekmesinden — boşsa page-strings fallback.
+export async function generateMetadata(): Promise<Metadata> {
+  const seo = listingSeo(await fetchSiteCopy(readClient), "events");
+  return pageMetadata({
+    path: routes.events,
+    title: seo.title || pageString("eventsTitle"),
+    description: seo.description || pageString("eventsDescription"),
+  });
+}
 
 /**
  * DSN-109: etkinlik listesi — antlara dental-events düzeninin birebir

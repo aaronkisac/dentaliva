@@ -679,6 +679,9 @@ export const homePage = defineType({
         list: HOME_SECTION_OPTIONS,
       },
     }),
+    // DSN-113: anasayfa meta'ları CRM'den — boşken web fallback (hero başlığı
+    // → page-strings) aynı davranışta çalışır.
+    defineField({ name: "seo", title: "SEO", type: "seo" }),
     defineField({
       // DSN-114: bölüm sırası — doluysa site config sırasını override eder.
       // Bilinmeyen/budanmış id düşer, config'de olup listede eksik olan bölüm

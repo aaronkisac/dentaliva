@@ -15,6 +15,34 @@ import { defineField, defineType } from "sanity";
  * ui (object) ile birlikte. Yeni grup eklerken en az bir object alanı
  * üye yap.
  */
+/**
+ * DSN-113: statik/liste sayfası SEO çifti — CRM'den meta başlık/açıklama.
+ * Alanlar boş kalabilir; web fallback (page-strings) aynı davranışta çalışır.
+ * Uyarı eşikleri doküman `seo` objesiyle aynı (60/160 karakter).
+ */
+const pageSeoPair = (name: string, title: string) =>
+  defineField({
+    name,
+    title,
+    type: "object",
+    options: { collapsible: true, collapsed: true },
+    fields: [
+      {
+        name: "title",
+        title: "Meta başlık",
+        type: "localeString",
+        validation: (rule) =>
+          rule.max(60).warning("60 karakteri aşan başlıklar arama sonuçlarında kısaltılır"),
+      },
+      {
+        name: "description",
+        title: "Meta açıklama",
+        type: "localeText",
+        validation: (rule) => rule.max(160).warning("160 karakteri aşan açıklamalar kısaltılır"),
+      },
+    ],
+  });
+
 export const siteCopy = defineType({
   name: "siteCopy",
   title: "Site Metinleri",
@@ -22,6 +50,7 @@ export const siteCopy = defineType({
   groups: [
     { name: "anasayfa", title: "Anasayfa", default: true },
     { name: "basliklar", title: "Bölüm Başlıkları" },
+    { name: "seo", title: "SEO" },
     { name: "footer", title: "Footer" },
     { name: "arayuz", title: "Arayüz" },
   ],
@@ -434,6 +463,29 @@ export const siteCopy = defineType({
           type: "localeText",
           description: "Etkinlik kartlarındaki detay bağlantısı metni.",
         },
+      ],
+    }),
+    defineField({
+      // DSN-113: statik/liste sayfalarının meta'ları CRM'den — bu sayfaların
+      // karşılığı tekil doküman olmadığından (meta'lar page-strings'te koda
+      // gömülüydü) siteCopy taşıyor. Boş alanlar web'de page-strings
+      // fallback'ine düşer; doküman sayfaların (tedavi, hekim, şube, blog,
+      // etkinlik) meta'ları kendi dokümanlarının SEO bölümünde.
+      name: "seo",
+      title: "Sayfa SEO metaları",
+      group: "seo",
+      type: "object",
+      description:
+        "Sabit sayfaların arama sonucu başlık/açıklamaları. Doküman sayfaların (tedavi, hekim, şube, blog, etkinlik) meta'ları kendi dokümanlarının SEO bölümündedir.",
+      fields: [
+        pageSeoPair("about", "Hakkımızda sayfası"),
+        pageSeoPair("services", "Hizmetlerimiz sayfası"),
+        pageSeoPair("doctors", "Hekimlerimiz sayfası"),
+        pageSeoPair("branches", "Şubelerimiz sayfası"),
+        pageSeoPair("contact", "İletişim sayfası"),
+        pageSeoPair("gallery", "Fotoğraf galerisi sayfası"),
+        pageSeoPair("blog", "Blog listesi sayfası"),
+        pageSeoPair("events", "Etkinlikler sayfası"),
       ],
     }),
   ],

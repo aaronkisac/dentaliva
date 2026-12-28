@@ -6,6 +6,8 @@ export const siteSettingsQuery = defineQuery(`*[_type == "siteSettings"][0]`);
 export const siteCopyQuery = defineQuery(`*[_type == "siteCopy"][0]{
   footer,
   sectionHeadings,
+  // DSN-113: statik/liste sayfası meta'ları — boş alanlar page-strings'e düşer.
+  seo,
   faq,
   heroTrust,
   ui,
@@ -47,6 +49,8 @@ export const homePageQuery = defineQuery(`*[_type == "homePage"][0]{
       "sideImages": sideImages[]{ "ref": asset._ref, alt, "lqip": asset->metadata.lqip }
     }
   },
+  // DSN-113: anasayfa meta bloğu — boşken ana sayfa meta'sı fallback'ten gelir.
+  seo,
   quickServiceLinks[]->{ name, "slug": slug.current, summary, heroImage { "ref": asset._ref, alt, "lqip": asset->metadata.lqip } },
   trustStrip { rating, ratingLabel, items },
   treatmentPaths[]{

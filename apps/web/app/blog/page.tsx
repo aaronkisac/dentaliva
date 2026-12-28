@@ -13,14 +13,19 @@ import { fetchSiteCopy } from "../../src/content/site-copy";
 import { readClient } from "../../src/sanity";
 import { pageMetadata } from "../../src/seo";
 import { pageString } from "../../src/page-strings";
+import { listingSeo } from "../../src/seo-copy";
 import { routes } from "../../src/routes";
 
-export const metadata: Metadata = pageMetadata({
-  path: routes.blog,
-  title: "Blog",
-  description: pageString("blogDescription"),
-  alternateKey: "blog",
-});
+// DSN-113: meta'lar siteCopy SEO sekmesinden — boşsa page-strings fallback.
+export async function generateMetadata(): Promise<Metadata> {
+  const seo = listingSeo(await fetchSiteCopy(readClient), "blog");
+  return pageMetadata({
+    path: routes.blog,
+    title: seo.title || "Blog",
+    description: seo.description || pageString("blogDescription"),
+    alternateKey: "blog",
+  });
+}
 
 /**
  * DSN-72: blog listeleme — Dentologie /blog referanslı editorial düzen.

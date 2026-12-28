@@ -21,6 +21,9 @@ export async function generateMetadata(): Promise<Metadata> {
     description: pageString("homeDescription"),
     absoluteTitle: true,
     alternateKey: "home",
+    // DSN-113: anasayfa meta bloğu — SEO alanı boşsa fallback (yukarıdaki
+    // page-strings) aynı davranışta çalışır.
+    seo: homePage?.seo ?? null,
     ...(ogRef ? { ogImageRef: ogRef, ogImageAlt: pageString("homeTitle") } : {}),
   });
 }

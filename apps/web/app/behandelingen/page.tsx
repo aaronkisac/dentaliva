@@ -1,2 +1,2 @@
 /** dentaliva.nl segment (NL-2) — see ../services/page.tsx for the rationale. */
-export { default, metadata } from "../hizmetlerimiz/page";
+export { default, generateMetadata } from "../hizmetlerimiz/page";

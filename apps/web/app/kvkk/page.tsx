@@ -10,12 +10,20 @@ import { pageMetadata } from "../../src/seo";
 import { pageString } from "../../src/page-strings";
 import { routes } from "../../src/routes";
 
-export const metadata: Metadata = pageMetadata({
-  path: routes.legal,
-  title: pageString("legalTitle"),
-  description: pageString("legalDescription"),
-  alternateKey: "legal",
-});
+// DSN-113: yasal sayfa meta'ları dokümandan — seo alanı boşsa doküman
+// başlığı, o da yoksa page-strings fallback (eski davranış).
+export async function generateMetadata(): Promise<Metadata> {
+  const page = await fetchLegalPageBySlug(readClient, routes.legal.replace(/^\//, "")).catch(
+    () => null,
+  );
+  return pageMetadata({
+    path: routes.legal,
+    title: t(page?.title) || pageString("legalTitle"),
+    description: pageString("legalDescription"),
+    seo: page?.seo ?? null,
+    alternateKey: "legal",
+  });
+}
 
 export default async function KvkkPage() {
   // INT-11: the legal document's CMS slug matches the site's legal segment
