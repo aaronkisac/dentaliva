@@ -34,3 +34,45 @@ describe("HomeSections hidden filtering (DSN-56)", () => {
     expect(markers({ hiddenSections: ["ticker", "cta"] })).toBe('data-section="hero"');
   });
 });
+
+describe("HomeSections CRM ordering (DSN-114)", () => {
+  const order: HomeSectionId[] = ["hero", "ticker", "cta"];
+  const markers = (homePage: HomeData["homePage"]) =>
+    renderToStaticMarkup(<HomeSections data={{ ...emptyData, homePage }} order={order} />)
+      .match(/data-section="[^"]+"/g)
+      ?.join(" ");
+
+  it("keeps config order when sectionsOrder is unset, null or empty", () => {
+    const all = 'data-section="hero" data-section="ticker" data-section="cta"';
+    expect(markers(null)).toBe(all);
+    expect(markers({ sectionsOrder: null })).toBe(all);
+    expect(markers({ sectionsOrder: [] })).toBe(all);
+  });
+
+  it("renders CRM order overriding config order", () => {
+    expect(markers({ sectionsOrder: ["cta", "hero", "ticker"] })).toBe(
+      'data-section="cta" data-section="hero" data-section="ticker"',
+    );
+  });
+
+  it("drops unknown or pruned ids and appends missing ones in config order", () => {
+    expect(markers({ sectionsOrder: ["bogus", "cta"] })).toBe(
+      'data-section="cta" data-section="hero" data-section="ticker"',
+    );
+    expect(markers({ sectionsOrder: ["cta", "hero"] })).toBe(
+      'data-section="cta" data-section="hero" data-section="ticker"',
+    );
+  });
+
+  it("deduplicates repeated ids", () => {
+    expect(markers({ sectionsOrder: ["hero", "hero", "ticker"] })).toBe(
+      'data-section="hero" data-section="ticker" data-section="cta"',
+    );
+  });
+
+  it("still respects hiddenSections under CRM order", () => {
+    expect(markers({ sectionsOrder: ["cta", "ticker", "hero"], hiddenSections: ["cta"] })).toBe(
+      'data-section="ticker" data-section="hero"',
+    );
+  });
+});

@@ -95,5 +95,7 @@ export const homePageQuery = defineQuery(`*[_type == "homePage"][0]{
   // DSN-111: YouTube/Instagram gömüleri — [@.hidden != true] öge bazlı Gizle
   // (DSN-56 deseni); dizi sırası sayfa sırasıdır (Studio sürükle-bırak).
   "mediaEmbeds": mediaEmbeds[@.hidden != true]{ platform, url, caption },
-  hiddenSections
+  hiddenSections,
+  // DSN-114: CRM bölüm sırası — boş/null ise site config sırası aynen geçerli.
+  sectionsOrder
 }`);

@@ -59,3 +59,33 @@ export const HOME_SECTION_TITLES: Record<HomeSectionId, string> = {
 /** Studio hiddenSections options.list — şema options'ı buradan türetilir. */
 export const HOME_SECTION_OPTIONS: Array<{ title: string; value: HomeSectionId }> =
   HOME_SECTION_IDS.map((id) => ({ title: HOME_SECTION_TITLES[id], value: id }));
+
+/**
+ * DSN-114: CRM'den gelen bölüm sırasını (homePage.sectionsOrder) site config
+ * sırasıyla birleştirir. Kurallar:
+ * - dataOrder boş/null → configOrder aynen (alan unset/null: bugünkü davranış).
+ * - configOrder'da olmayan id'ler düşer — bilinmeyen veya bayrakla budanmış
+ *   bölüm render motoruna hiç ulaşamaz (bölüm geri getirilemez).
+ * - tekrarlanan id tekilleşir (ilk geçtiği yerde kalır).
+ * - configOrder'da olup listede eksik kalan bölümler config sırasıyla sona
+ *   eklenir — editör listeyi yarım bırakırsa hiçbir bölüm kaybolmaz.
+ */
+export function orderedHomeSections(
+  configOrder: readonly HomeSectionId[],
+  dataOrder: readonly string[] | null | undefined,
+): HomeSectionId[] {
+  if (!dataOrder || dataOrder.length === 0) return [...configOrder];
+  const configSet = new Set(configOrder);
+  const placed = new Set<HomeSectionId>();
+  const ordered: HomeSectionId[] = [];
+  for (const id of dataOrder) {
+    const section = id as HomeSectionId;
+    if (!configSet.has(section) || placed.has(section)) continue;
+    placed.add(section);
+    ordered.push(section);
+  }
+  for (const id of configOrder) {
+    if (!placed.has(id)) ordered.push(id);
+  }
+  return ordered;
+}

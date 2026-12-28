@@ -140,6 +140,12 @@ export interface HomePageContent {
   hiddenSections?: string[];
   /** DSN-113: anasayfa meta bloğu — boşken meta kod fallback'inden gelir. */
   seo?: SeoObject | null;
+  /**
+   * DSN-114: bölüm sırası override'u — doluysa site config sırasını
+   * değiştirir (config'de olmayan id düşer, eksik id config sırasıyla
+   * sona eklenir; GROQ unset dönerken null basar). Boş/null = kod sırası.
+   */
+  sectionsOrder?: string[] | null;
 }
 
 export interface SiteSettingsLite {
