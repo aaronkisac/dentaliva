@@ -139,11 +139,27 @@ with a different `--url` silently creates a new one (com ended up with two:
 the canonical hosts and always pass `--url`:
 
 - **dentaliva (com)** → `https://dentaliva.sanity.studio`
-  (`SANITY_STUDIO_PROJECT_ID=86x2hbzv SANITY_STUDIO_DATASET=production
-SANITY_STUDIO_DEFAULT_LOCALE=tr npx sanity deploy --url dentaliva`)
 - **dentaliva-eu** → `https://dentaliva-eu.sanity.studio`
-  (`..._PROJECT_ID=84n9qnfg ..._DEFAULT_LOCALE=en npx sanity deploy --url
-dentaliva-eu`)
+- **dentaliva-nl** → `https://dentaliva-nl.sanity.studio`
+
+Redeploy ONLY through the wrapper (DSN-115 policy, #449 — the "Yayına Al"
+tool is env-gated and a bare `sanity deploy` silently drops it from the
+deployed studio; this killed the tool on 2026-12-09 and 2026-12-28):
+
+```bash
+pnpm --filter @dentaliva/studio deploy:com   # com (TR)
+pnpm --filter @dentaliva/studio deploy:eu    # eu (EN, project 84n9qnfg)
+pnpm --filter @dentaliva/studio deploy:nl    # nl (NL, project x8kdvsh2)
+```
+
+The wrapper (`apps/studio/scripts/deploy.mjs`) sets the per-site
+`SANITY_STUDIO_PROJECT_ID/_DEFAULT_LOCALE` env (com's values come from
+`apps/studio/.env`), injects the deploy-trigger env from
+`apps/studio/.env.deploy-trigger`, and after upload runs
+`verify-bundle.mjs` — non-zero when the "Yayına Al" marker is missing from
+the built bundle. That env file is untracked and exists ONLY in the main
+checkout: never run studio deploys from a worktree (DSN-82 pattern applies —
+copy env files first, or better, deploy from main).
 
 The stale duplicate (`dentaliva-com.sanity.studio`) was removed via
 `npx sanity undeploy <appId> -y` (2026-10-18). To find an app's id, deploy
