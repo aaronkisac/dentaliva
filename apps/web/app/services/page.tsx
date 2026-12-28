@@ -4,4 +4,4 @@
  * routes, locale and content at build time (ADR-004); prune-routes.mjs
  * removes inactive segments from the export output after the build.
  */
-export { default, metadata } from "../hizmetlerimiz/page";
+export { default, generateMetadata } from "../hizmetlerimiz/page";

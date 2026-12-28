@@ -104,7 +104,15 @@ export interface SiteCopy {
     headingPage?: { name?: LocalizedPair; slug?: string } | null;
     treatments?: Array<{ name?: LocalizedPair; slug?: string } | null>;
   }> | null;
+  /** DSN-113: statik/liste sayfası meta çifti (title + description). */
+  seo?: Partial<
+    Record<ListingSeoKey, { title?: LocalizedPair; description?: LocalizedPair }>
+  > | null;
 }
+
+/** DSN-113: siteCopy.seo anahtarları — statik/liste sayfaları (anasayfa hariç). */
+export type ListingSeoKey =
+  "about" | "services" | "doctors" | "branches" | "contact" | "gallery" | "blog" | "events";
 
 /**
  * PRF-5: cache'li tekil fetcher — request scope'unda dedupe edilir. Sanity

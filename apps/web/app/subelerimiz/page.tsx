@@ -10,15 +10,20 @@ import { fetchSiteCopy } from "../../src/content/site-copy";
 import { readClient } from "../../src/sanity";
 import { pageMetadata } from "../../src/seo";
 import { pageString } from "../../src/page-strings";
+import { listingSeo } from "../../src/seo-copy";
 import { uiString } from "../../src/ui-strings";
 import { routes } from "../../src/routes";
 
-export const metadata: Metadata = pageMetadata({
-  path: routes.branches,
-  title: pageString("branchesTitle"),
-  description: "Dentaliva şubeleri",
-  alternateKey: "branches",
-});
+// DSN-113: meta'lar siteCopy SEO sekmesinden — boşsa page-strings fallback.
+export async function generateMetadata(): Promise<Metadata> {
+  const seo = listingSeo(await fetchSiteCopy(readClient), "branches");
+  return pageMetadata({
+    path: routes.branches,
+    title: seo.title || pageString("branchesTitle"),
+    description: seo.description || "Dentaliva şubeleri",
+    alternateKey: "branches",
+  });
+}
 
 export default async function BranchesPage() {
   // DSN-71: hero lead + detay bağlantı metni siteCopy'den (copy yoksa

@@ -1,6 +1,7 @@
 import type { SanityClient } from "@sanity/client";
 import { cache } from "react";
 
+import type { SeoObject } from "@dentaliva/seo";
 import {
   doctorListQuery,
   faqListQuery,
@@ -137,6 +138,8 @@ export interface HomePageContent {
    * gizlenmez.
    */
   hiddenSections?: string[];
+  /** DSN-113: anasayfa meta bloğu — boşken meta kod fallback'inden gelir. */
+  seo?: SeoObject | null;
 }
 
 export interface SiteSettingsLite {

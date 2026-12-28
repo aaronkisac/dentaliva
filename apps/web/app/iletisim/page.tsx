@@ -11,14 +11,19 @@ import { fetchSiteCopy } from "../../src/content/site-copy";
 import { readClient } from "../../src/sanity";
 import { pageMetadata } from "../../src/seo";
 import { pageString } from "../../src/page-strings";
+import { listingSeo } from "../../src/seo-copy";
 import { routes } from "../../src/routes";
 
-export const metadata: Metadata = pageMetadata({
-  path: routes.contact,
-  title: pageString("contactTitle"),
-  description: "Dentaliva iletişim bilgileri",
-  alternateKey: "contact",
-});
+// DSN-113: meta'lar siteCopy SEO sekmesinden — boşsa page-strings fallback.
+export async function generateMetadata(): Promise<Metadata> {
+  const seo = listingSeo(await fetchSiteCopy(readClient), "contact");
+  return pageMetadata({
+    path: routes.contact,
+    title: seo.title || pageString("contactTitle"),
+    description: seo.description || "Dentaliva iletişim bilgileri",
+    alternateKey: "contact",
+  });
+}
 
 export default async function ContactPage() {
   // PRF-5: sayfa yalnızca site ayarlarını + şube NAP verisini kullanır —

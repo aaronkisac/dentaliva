@@ -26,6 +26,9 @@ export const legalPage = defineType({
       type: "localeText",
       validation: (rule) => rule.required(),
     }),
+    // DSN-113: yasal sayfa meta'ları CRM'den — boşken web fallback (doküman
+    // başlığı → page-strings) aynı davranışta çalışır.
+    defineField({ name: "seo", title: "SEO", type: "seo" }),
   ],
   preview: { select: { title: "title.tr", subtitle: "slug.current" } },
 });

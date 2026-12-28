@@ -11,14 +11,19 @@ import { fetchSiteCopy } from "../../src/content/site-copy";
 import { readClient } from "../../src/sanity";
 import { pageMetadata } from "../../src/seo";
 import { pageString } from "../../src/page-strings";
+import { listingSeo } from "../../src/seo-copy";
 import { routes } from "../../src/routes";
 
-export const metadata: Metadata = pageMetadata({
-  path: routes.gallery,
-  title: pageString("galleryTitle"),
-  description: pageString("galleryDescription"),
-  alternateKey: "gallery",
-});
+// DSN-113: meta'lar siteCopy SEO sekmesinden — boşsa page-strings fallback.
+export async function generateMetadata(): Promise<Metadata> {
+  const seo = listingSeo(await fetchSiteCopy(readClient), "gallery");
+  return pageMetadata({
+    path: routes.gallery,
+    title: seo.title || pageString("galleryTitle"),
+    description: seo.description || pageString("galleryDescription"),
+    alternateKey: "gallery",
+  });
+}
 
 export default async function GalleryPage() {
   // PRF-5: yalnızca homePage + siteCopy + siteSettings — liste sorguları çekilmez.
