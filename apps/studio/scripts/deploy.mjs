@@ -8,7 +8,7 @@
 //
 // Kullanım: node scripts/deploy.mjs com|eu|nl
 import { readFile } from "node:fs/promises";
-import { spawn } from "node:child_process";
+import { spawn, spawnSync } from "node:child_process";
 import process from "node:process";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
@@ -57,4 +57,12 @@ const child = spawn("pnpm", ["exec", "sanity", "deploy", "--url", target.url], {
     SANITY_STUDIO_DEPLOY_TRIGGER_SECRET: triggerEnv.TRIGGER_SECRET ?? "",
   },
 });
-child.on("exit", (code) => process.exit(code ?? 1));
+child.on("exit", (code) => {
+  if (code !== 0) process.exit(code ?? 1);
+  // DSN-115 — deploy başarılıysa "Yayına Al" marker'ını doğrula: env-gated
+  // araç env'siz deployda sessizce düşer; bu son kapı non-zero ile yakalar.
+  const verify = spawnSync(process.execPath, [path.join(here, "verify-bundle.mjs")], {
+    stdio: "inherit",
+  });
+  process.exit(verify.status ?? 1);
+});
