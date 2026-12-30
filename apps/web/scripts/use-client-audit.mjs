@@ -29,9 +29,10 @@ const ROOTS = [join(process.cwd()), join(process.cwd(), "..", "..", "packages", 
  * - sections/hero-carousel: hero banner dönüş saatini (active index +
  *   interval, DSN-89) tutar; slayt içerikleri server'dan children olarak
  *   gelir, tek banner'da bileşen hiç mount edilmez
- * - components/youtube-facade: tıkla-oynat durumu (DSN-111) — ilk boyamada
- *   yalnız poster; iframe yalnız tıklamada basılır (sayfa-içi oynatma,
- *   yönlendirme yok; issue #439)
+ * - components/media-facade: tıkla-oynat durumu (DSN-111; DSN-117'de
+ *   youtube-facade buraya genelleştirildi — YouTube + Instagram kapağı aynı
+ *   kabuk) — ilk boyamada yalnız poster; iframe yalnız tıklamada basılır
+ *   (sayfa-içi oynatma, yönlendirme yok; issue #439)
  * - components/media-grid: video ızgarasının limit/genişletme durumu
  *   (DSN-116) — CRM "anasayfa limiti"ni aşan kartları gizler, "Daha Fazlasını
  *   Keşfedin" ile AYNI bölümde açar; kart içerikleri server'dan children
@@ -45,7 +46,7 @@ const ALLOWED = new Set(
     "components/lightbox.tsx",
     "components/branch-gallery.tsx",
     "components/before-after-slider.tsx",
-    "components/youtube-facade.tsx",
+    "components/media-facade.tsx",
     "components/media-grid.tsx",
     "components/sections/quick-services.tsx",
     "components/sections/hero-carousel.tsx",

@@ -16,6 +16,10 @@
  *  3. videoEmbedsLimit = 3, instagramEmbedsLimit = 1 (yalnız eksikse).
  *  4. siteCopy.sectionHeadings.* yeni anahtarlar (yalnız eksikse — mevcut
  *     değer EZİLMEZ).
+ *  5. DSN-117: kapağı olmayan IG ögesine gerçek reels kapağı yüklenir
+ *     (assets/instagram-avcilar-reel-kapak.jpg, committed) — Aaron "yazı
+ *     videonun üzerinde olsun, video başlayınca gitsin"; upload yalnız
+ *     --apply'de (DSN-98: dry-run side-effect'siz).
  *
  * seed-com-hero-carousel deseni: PATCH-never-replace, dry-run default
  * (--apply ile yazar), idempotent (listeler doluysa EZMEZ — --force şart).
@@ -144,6 +148,39 @@ if (Array.isArray(current?.videoEmbeds) && current.videoEmbeds.length > 0 && !FO
 }
 
 // 2) Örnek Instagram reels — eski mediaEmbeds'ten taşınır.
+// DSN-117: kapağı olmayan IG ögesine gerçek reels kapağı (committed asset
+// dosyası packages/migration/assets altında) yüklenir — Aaron "yazı videonun
+// üzerinde olsun, video başlayınca gitsin" → kapak + başlık overlay + İZLE.
+async function coverPoster() {
+  // DSN-98 dersi: dry-run side-effect'siz olmalı — asset upload yalnız --apply.
+  if (!APPLY) {
+    console.log(
+      "  (dry-run) IG kapağı --apply'de assets/instagram-avcilar-reel-kapak.jpg'den yüklenecek.",
+    );
+    return null;
+  }
+  try {
+    const buffer = readFileSync(
+      new URL("./assets/instagram-avcilar-reel-kapak.jpg", import.meta.url),
+    );
+    const asset = await client.assets.upload("image", buffer, {
+      filename: "instagram-avcilar-reel-kapak.jpg",
+    });
+    return {
+      _type: "imageWithAlt",
+      asset: { _type: "reference", _ref: asset._id },
+      alt: {
+        _type: "localeString",
+        tr: "Dentaliva Avcılar kliniğinden video kapağı",
+        en: "Video cover from Dentaliva Avcılar clinic",
+      },
+    };
+  } catch (err) {
+    console.error(`IG kapak yüklenemedi (assets/ dosyası okunamadı mı?): ${err.message}`);
+    return null;
+  }
+}
+
 if (Array.isArray(current?.instagramEmbeds) && current.instagramEmbeds.length > 0 && !FORCE) {
   console.log("instagramEmbeds zaten dolu — EZMEDİM (--force ile ezebilirsin).");
 } else {
@@ -153,22 +190,43 @@ if (Array.isArray(current?.instagramEmbeds) && current.instagramEmbeds.length > 
   if (oldIg) {
     const rawCaption =
       (oldIg.caption && typeof oldIg.caption === "object" && oldIg.caption.tr) || "";
-    patches["instagramEmbeds"] = [
-      {
-        _type: "instagramEmbedItem",
-        _key: "instagram-1",
-        url: oldIg.url,
-        caption: {
-          _type: "localeString",
-          tr:
-            rawCaption.replace(/^Örnek — /, "").replace(/\s*\(Instagram\)$/, "") || "Kliniğimizden",
-        },
-        hidden: false,
+    const item = {
+      _type: "instagramEmbedItem",
+      _key: "instagram-1",
+      url: oldIg.url,
+      caption: {
+        _type: "localeString",
+        tr: rawCaption.replace(/^Örnek — /, "").replace(/\s*\(Instagram\)$/, "") || "Kliniğimizden",
       },
-    ];
+      hidden: false,
+    };
+    const poster = await coverPoster();
+    if (poster) item.poster = poster;
+    patches["instagramEmbeds"] = [item];
     console.log(`instagramEmbeds: eski mediaEmbeds'ten taşındı (${oldIg.url}).`);
   } else {
     console.log("Eski mediaEmbeds'te Instagram ögesi yok — instagramEmbeds atlandı.");
+  }
+}
+
+// 2b) DSN-117: liste zaten doluysa kapağı eksik ögeye kapak eklenir
+// (idempotent — hepsi kapkısaysa dokunulmaz; Aaron Studio'dan kapak
+// yüklemişse o kapak EZİLMEZ).
+if (!patches["instagramEmbeds"]) {
+  const probe = await client.fetch(
+    `*[_type == "homePage" && _id == $id][0]{ "items": instagramEmbeds[]{ url, "posterRef": poster.asset._ref } }`,
+    { id },
+  );
+  const items = (probe?.items ?? []).slice(0, 6);
+  const target = items.findIndex((item) => item && !item.posterRef);
+  if (target === -1) {
+    console.log("IG kapakları zaten set — poster adımı atlandı.");
+  } else {
+    const poster = await coverPoster();
+    if (poster) {
+      patches[`instagramEmbeds[${target}].poster`] = poster;
+      console.log(`IG kapak: instagramEmbeds[${target}].poster eklenecek.`);
+    }
   }
 }
 

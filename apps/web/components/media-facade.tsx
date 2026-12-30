@@ -5,40 +5,58 @@ import { useState } from "react";
 import { uiString } from "../src/ui-strings";
 
 /**
- * DSN-111: tıkla-oynat YouTube kabuğu. İlk boyamada yalnız poster yüklenir
- * (uzaktan iframe YOK — ana sayfa onlarca uzaktan frame ile açılmaz, LCP
- * korunur); tıklamada youtube-nocookie iframe SAYFA İÇİNDE açılır. Bilinçli
- * olarak <a> yok, target=_blank yok — sayfa asla yönlendirmez (issue #439).
+ * DSN-111: tıkla-oynat medya kabuğu — ilk boyamada yalnız poster yüklenir
+ * (uzaktan iframe YOK — ana sayfa uzaktan frame ile açılmaz, LCP korunur);
+ * tıklamada gömme iframe SAYFA İÇİNDE açılır. Bilinçli olarak <a> yok,
+ * target=_blank yok — sayfa asla yönlendirmez (issue #439).
  *
  * DSN-116: A düzeninin kart dili — beyaz halka oynat düğmesi (orijinal site
  * referansı), sol üstte platform etiketi, sağ altta İZLE çıkartması, sol
  * altta başlık. Chrome'lar isteğe bağlıdır; verilmezse yalnız poster + halka
  * basılır.
+ *
+ * DSN-117 (issue #453): youtube-facade buraya genelleştirildi — Aaron "insta
+ * çerçevesindeki yazılar kalksın, YouTube'daki gibi video üzerinde olsun,
+ * video başlayınca gitsin" → Instagram kartı da CRM kapağı + başlık overlay +
+ * İZLE ile tıkla-oynat olur; iframe'e geçildiğinde overlay kaybolur. IG embed
+ * otomatik oynatma desteklemez: oynatma çerçevenin kendi düğmesiyle başlar.
  */
-export function YouTubeFacade({
-  id,
-  title,
+export function MediaFacade({
+  posterUrl,
+  playTitle,
+  embedSrc,
+  embedTitle,
+  iframeAllow,
   badge,
   tag,
+  tagIcon = "youtube",
   caption,
+  imageAlt = "",
 }: {
-  id: string;
-  title?: string;
+  posterUrl: string;
+  playTitle?: string;
+  embedSrc: string;
+  embedTitle?: string;
+  /** YT nocookie allow listesi — IG gibi düz gömmelerde verilmez. */
+  iframeAllow?: string;
   /** Sağ alttaki çıkartma metni (örn. "İzle"). */
   badge?: string;
   /** Sol üstteki platform etiketi (örn. "YouTube"). */
   tag?: string;
+  tagIcon?: "youtube" | "instagram";
   /** Sol alttaki başlık — poster üzerindeki kısa metin. */
   caption?: string;
+  /** IG kapak alt metni; YT posteri dekoratiftir (alt=""). */
+  imageAlt?: string;
 }) {
   const [playing, setPlaying] = useState(false);
-  const label = title ? uiString("mediaPlayLabel")(title) : uiString("mediaPlayFallback");
+  const label = playTitle ? uiString("mediaPlayLabel")(playTitle) : uiString("mediaPlayFallback");
   if (playing) {
     return (
       <iframe
-        src={`https://www.youtube-nocookie.com/embed/${id}?autoplay=1&rel=0&modestbranding=1`}
-        title={title || uiString("patientVideoAlt")}
-        allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; fullscreen"
+        src={embedSrc}
+        title={embedTitle || playTitle || uiString("patientVideoAlt")}
+        {...(iframeAllow ? { allow: iframeAllow } : {})}
         allowFullScreen
         className="h-full w-full border-0"
       />
@@ -51,11 +69,12 @@ export function YouTubeFacade({
       aria-label={label}
       className="group relative block h-full w-full cursor-pointer overflow-hidden"
     >
-      {/* Poster: i.ytimg.com hqdefault her video için mevcuttur (4:3 kaynağı
-          16:9 kutuda kırpılır); CSP img-src izni PRF-1'den beri var. */}
+      {/* Poster: YT'de i.ytimg.com hqdefault (4:3 kaynağı kutuda kırpılır);
+          IG'de CRM kapağı (sanityImageUrl ile önceden kurulmuş CDN adresi).
+          CSP img-src izinleri PRF-1'den beri mevcut. */}
       <img
-        src={`https://i.ytimg.com/vi/${id}/hqdefault.jpg`}
-        alt=""
+        src={posterUrl}
+        alt={imageAlt}
         loading="lazy"
         className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-105"
       />
@@ -66,9 +85,24 @@ export function YouTubeFacade({
       />
       {tag ? (
         <span className="absolute left-3 top-3 inline-flex items-center gap-1.5 rounded-full bg-navy/75 px-2.5 py-1 font-sans text-[11px] font-semibold uppercase tracking-widest text-white/90">
-          <svg viewBox="0 0 24 24" aria-hidden="true" className="h-3 w-3 fill-current">
-            <path d="M21.6 7.2a2.5 2.5 0 0 0-1.76-1.77C18.28 5 12 5 12 5s-6.28 0-7.84.43A2.5 2.5 0 0 0 2.4 7.2A26 26 0 0 0 2 12a26 26 0 0 0 .4 4.8 2.5 2.5 0 0 0 1.76 1.77C5.72 19 12 19 12 19s6.28 0 7.84-.43a2.5 2.5 0 0 0 1.76-1.77A26 26 0 0 0 22 12a26 26 0 0 0-.4-4.8ZM10 15V9l5.2 3Z" />
-          </svg>
+          {tagIcon === "instagram" ? (
+            <svg
+              viewBox="0 0 24 24"
+              aria-hidden="true"
+              className="h-3 w-3"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="2"
+            >
+              <rect x="3.5" y="3.5" width="17" height="17" rx="4.5" />
+              <circle cx="12" cy="12" r="4" />
+              <circle cx="17.2" cy="6.8" r="1" fill="currentColor" stroke="none" />
+            </svg>
+          ) : (
+            <svg viewBox="0 0 24 24" aria-hidden="true" className="h-3 w-3 fill-current">
+              <path d="M21.6 7.2a2.5 2.5 0 0 0-1.76-1.77C18.28 5 12 5 12 5s-6.28 0-7.84.43A2.5 2.5 0 0 0 2.4 7.2A26 26 0 0 0 2 12a26 26 0 0 0 .4 4.8 2.5 2.5 0 0 0 1.76 1.77C5.72 19 12 19 12 19s6.28 0 7.84-.43a2.5 2.5 0 0 0 1.76-1.77A26 26 0 0 0 22 12a26 26 0 0 0-.4-4.8ZM10 15V9l5.2 3Z" />
+            </svg>
+          )}
           {tag}
         </span>
       ) : null}

@@ -86,6 +86,12 @@ describe("homePage.videoEmbeds / instagramEmbeds (DSN-116)", () => {
     }
   });
 
+  it("adds the CRM-managed cover poster to Instagram items only (DSN-117)", () => {
+    const poster = itemField("instagramEmbeds", "poster");
+    expect(poster.type).toBe("imageWithAlt"); // kapak + zorunlu alt (CRM'den yönetilir)
+    expect(hasItemField("videoEmbeds", "poster")).toBe(false);
+  });
+
   it("validates videoEmbeds urls as YouTube only (watch url and bare id pass)", () => {
     const validate = captureCustom(itemField("videoEmbeds", "url").validation);
     expect(validate("https://www.youtube.com/watch?v=dQw4w9WgXcQ", { parent: {} })).toBe(true);

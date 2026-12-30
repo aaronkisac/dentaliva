@@ -220,6 +220,8 @@ export interface BeforeAfterImage {
 export interface MediaEmbedItem {
   url?: string;
   caption?: LocalizedPair;
+  /** DSN-117: IG kapağı — doluysa kapak-üstü başlık + tıkla-oynat facade. */
+  poster?: BeforeAfterImage;
 }
 
 export interface BeforeAfterCase {
