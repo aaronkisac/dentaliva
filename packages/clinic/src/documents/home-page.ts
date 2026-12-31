@@ -13,6 +13,10 @@ export const homePage = defineType({
     defineField({
       name: "hero",
       title: "Hero",
+      // DSN-118 (issue #455): Aaron "CRM'de bölümleri alt alta görmek sıkıcı
+      // ve uzun" — bölüm objeleri katlanmış başlar (seo/pageSeoPair deseni);
+      // Sanity bu seçeneği object alanlarda destekler, array alanlarda yok.
+      options: { collapsible: true, collapsed: true },
       type: "object",
       fields: [
         // DSN-84: doküman #01 — split hero copy bloğu.
@@ -170,6 +174,8 @@ export const homePage = defineType({
       // DSN-61: strateji dokümanı #02 — hero altı kompakt güven bandı.
       name: "trustStrip",
       title: "Güven şeridi",
+      // DSN-118: katlanmış başlar.
+      options: { collapsible: true, collapsed: true },
       description:
         "Hero altındaki kompakt güven bandı — Google puanı ve doğrulanabilir göstergeler (vaka sayısı, video sayısı). Tamamen boşken bölüm render edilmez.",
       type: "object",
@@ -248,6 +254,8 @@ export const homePage = defineType({
     defineField({
       name: "about",
       title: "Hakkında bölümü",
+      // DSN-118: katlanmış başlar.
+      options: { collapsible: true, collapsed: true },
       type: "object",
       fields: [
         { name: "title", type: "localeString" },
@@ -362,6 +370,8 @@ export const homePage = defineType({
       // "sonra ne olacak" adımları. Formun kendisi ortak CallbackForm'dur.
       name: "reviewForm",
       title: "Ön değerlendirme formu",
+      // DSN-118: katlanmış başlar.
+      options: { collapsible: true, collapsed: true },
       description:
         "Ana sayfadaki ön değerlendirme formu bölümü — solda 'sonra ne olacak' adımları, sağda form. Alan boşken bölüm render edilmez (form da girmez).",
       type: "object",
@@ -385,6 +395,8 @@ export const homePage = defineType({
     defineField({
       name: "teamSection",
       title: "Ekip bölümü",
+      // DSN-118: katlanmış başlar.
+      options: { collapsible: true, collapsed: true },
       type: "object",
       fields: [
         { name: "eyebrow", type: "localeString" },
@@ -411,6 +423,8 @@ export const homePage = defineType({
       // DSN-66: strateji dokümanı #10 — seyahat planlama check-listi.
       name: "travelStay",
       title: "Seyahat ve konaklama",
+      // DSN-118: katlanmış başlar.
+      options: { collapsible: true, collapsed: true },
       description:
         "Uluslararası hastanın lojistik sorularına yanıt: yazılı plan, ziyaret sayısı, ulaşım, konaklama. 'Ücretsiz/hediye' dili kullanılmaz; dahil-hariç bilgisi yazılı olarak. Boşken bölüm render edilmez.",
       type: "object",
@@ -430,6 +444,8 @@ export const homePage = defineType({
       // DSN-66: strateji dokümanı #11 — aftercare belirtileri ve iletişim.
       name: "aftercare",
       title: "Tedavi sonrası bakım",
+      // DSN-118: katlanmış başlar.
+      options: { collapsible: true, collapsed: true },
       description:
         "Normal iyileşme belirtileri ile bize ulaştırılması gereken durumlar ayrı kartlarda. '24/7' ve garanti dili yalnız operasyonel doğrulamayla kullanılabilir. Boşken bölüm render edilmez.",
       type: "object",
@@ -532,6 +548,8 @@ export const homePage = defineType({
       // DSN-64: strateji dokümanı #07 — süreç netliği (6 adımlı timeline).
       name: "howItWorks",
       title: "Nasıl işler",
+      // DSN-118: katlanmış başlar.
+      options: { collapsible: true, collapsed: true },
       description:
         "Tedavi yolculuğu adımları — xl'de yatay timeline, mobilde dikey. Adımlar bağlam anlatır; süre/garanti iddiası içermez. Boşken bölüm render edilmez.",
       type: "object",
@@ -563,6 +581,8 @@ export const homePage = defineType({
     defineField({
       name: "cta",
       title: "CTA bandı",
+      // DSN-118: katlanmış başlar.
+      options: { collapsible: true, collapsed: true },
       type: "object",
       fields: [
         { name: "title", type: "localeString" },
