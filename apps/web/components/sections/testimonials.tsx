@@ -46,13 +46,10 @@ export function ReviewsSection({ items, heading }: { items: TestimonialItem[]; h
   );
   return (
     <Section className="bg-navy">
+      {/* DSN-119: etiketler CarouselTrack içinde client'ta üretilir — sunucudan
+          fonksiyon prop'u geçilemez (statik prerender; issue #457). */}
       <CarouselTrack
         count={items.length}
-        labels={{
-          prev: uiString("prevReviews"),
-          next: uiString("nextReviews"),
-          slide: (n) => uiString("reviewSlideAria")(n),
-        }}
         tone="dark"
         header={header}
         className="mt-8 items-stretch"
