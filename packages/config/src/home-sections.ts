@@ -61,6 +61,31 @@ export const HOME_SECTION_OPTIONS: Array<{ title: string; value: HomeSectionId }
   HOME_SECTION_IDS.map((id) => ({ title: HOME_SECTION_TITLES[id], value: id }));
 
 /**
+ * DSN-120: CRM'deki sectionsOrder artık obje üyeli sürükle-bırak listesi
+ * (homeSectionOrderItem {id} — Sanity'de object üyeli diziler natif olarak
+ * sürüklenebilir). Dataset'te eski string üyeli veri de bulunabilir; her iki
+ * şekli id dizisine indirger, boş/tanımsız üyeleri atlar. Boş etkin sonuç →
+ * null (kod sırası korunur — orderedHomeSections'ın "boş/null → config
+ * sırası" sözleşmesiyle aynı).
+ */
+export function normalizeHomeSectionOrder(
+  value: ReadonlyArray<unknown> | null | undefined,
+): string[] | null {
+  if (!Array.isArray(value) || value.length === 0) return null;
+  const ids = value
+    .map((item) => {
+      if (typeof item === "string") return item;
+      if (item && typeof item === "object") {
+        const id = (item as { id?: unknown }).id;
+        return typeof id === "string" ? id : "";
+      }
+      return "";
+    })
+    .filter((id) => id.length > 0);
+  return ids.length > 0 ? ids : null;
+}
+
+/**
  * DSN-114: CRM'den gelen bölüm sırasını (homePage.sectionsOrder) site config
  * sırasıyla birleştirir. Kurallar:
  * - dataOrder boş/null → configOrder aynen (alan unset/null: bugünkü davranış).

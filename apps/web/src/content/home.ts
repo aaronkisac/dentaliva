@@ -150,8 +150,10 @@ export interface HomePageContent {
    * DSN-114: bölüm sırası override'u — doluysa site config sırasını
    * değiştirir (config'de olmayan id düşer, eksik id config sırasıyla
    * sona eklenir; GROQ unset dönerken null basar). Boş/null = kod sırası.
+   * DSN-120: CRM'de obje üyeli sürükle-bırak listesi ({id}); eski string
+   * üyeli veri de olabilir — normalizeHomeSectionOrder ikisini de okur.
    */
-  sectionsOrder?: string[] | null;
+  sectionsOrder?: Array<string | { id?: string }> | null;
 }
 
 export interface SiteSettingsLite {
