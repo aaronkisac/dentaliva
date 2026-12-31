@@ -1,6 +1,11 @@
 import { defineField, defineType } from "sanity";
 
-import { HOME_SECTION_OPTIONS } from "@dentaliva/config/home-sections";
+import {
+  HOME_SECTION_IDS,
+  HOME_SECTION_OPTIONS,
+  HOME_SECTION_TITLES,
+} from "@dentaliva/config/home-sections";
+import type { HomeSectionId } from "@dentaliva/config/home-sections";
 import { studioLocale } from "@dentaliva/sanity-schema";
 import { parseMediaEmbedUrl } from "@dentaliva/sanity-schema/media-url";
 
@@ -771,20 +776,61 @@ export const homePage = defineType({
     // → page-strings) aynı davranışta çalışır.
     defineField({ name: "seo", title: "SEO", type: "seo" }),
     defineField({
-      // DSN-114: bölüm sırası — doluysa site config sırasını override eder.
-      // Bilinmeyen/budanmış id düşer, config'de olup listede eksik olan bölüm
-      // kod sırasının sonuna eklenir; boş liste = kod sırası aynen.
+      // DSN-120 (issue #460): Aaron "bu componentleri de bu şekilde
+      // listeleyebilelim, bu listeleride sürükle bırak ile değiştirebilelim"
+      // — string üyeli checkbox listesi, obje üyeli sürüklenebilir listeye
+      // döndü (Sanity'de object üyeli diziler natif sürüklenebilir; her kart
+      // preview'ıyla bölüm adını stüdyo dilinde gösterir). initialValue yeni
+      // dokümana tüm bölümleri kod sırasıyla koyar; mevcut dokümanlar
+      // seed-home-section-order.mjs ile aynı sırayla doldurulur (tek
+      // seferlik). Sözleşme değişmedi (DSN-114): boş/null = kod sırası;
+      // bilinmeyen id düşer; eksikler sona eklenir (orderedHomeSections).
+      // Web tarafı iki şekli de normalizeHomeSectionOrder ile okur.
       // Bölümü SAYFADAN ÇIKARMAK bu alanın değil hiddenSections'ın işi.
       name: "sectionsOrder",
       title: "Bölüm sırası",
       description:
-        "Bölümlerin sayfadaki görüntülenme sırası. İstediğiniz sırayla ekleyin: listede olmayan bölümler varsayılan sıranın sonuna eklenir, 'Gizlenen bölümler'de seçililer yine gösterilmez. Liste boşsa varsayılan sıra geçerli. Değişiklik, yayına alma (deploy) sonrası sitede görünür.",
+        "Bölümleri sürükleyerek sayfadaki sıralarını değiştirin. Listede olmayan bir bölüm varsa varsayılan sıranın sonuna eklenir; 'Gizlenen bölümler'de seçililer yine gösterilmez. Değişiklik, yayına alma (deploy) sonrası sitede görünür.",
       type: "array",
-      of: [{ type: "string" }],
-      options: {
-        list: HOME_SECTION_OPTIONS,
-      },
-      validation: (rule) => rule.unique(),
+      initialValue: () => HOME_SECTION_IDS.map((id) => ({ _type: "homeSectionOrderItem", id })),
+      of: [
+        {
+          type: "object",
+          name: "homeSectionOrderItem",
+          title: "Bölüm",
+          fields: [
+            {
+              name: "id",
+              title: "Bölüm",
+              type: "string",
+              options: { list: HOME_SECTION_OPTIONS },
+              validation: (rule) => rule.required(),
+            },
+          ],
+          preview: {
+            select: { id: "id" },
+            prepare: (value: Record<string, unknown> = {}) => {
+              const id = typeof value.id === "string" ? value.id : "";
+              const known = id in HOME_SECTION_TITLES;
+              return {
+                title: known ? HOME_SECTION_TITLES[id as HomeSectionId] : id || "(bölüm seçilmedi)",
+                subtitle: id || "bölüm seçilmedi",
+              };
+            },
+          },
+        },
+      ],
+      validation: (rule) => [
+        rule.unique().error("Aynı bölüm listede yalnız bir kez olabilir."),
+        rule
+          .custom((value) => {
+            const list = Array.isArray(value) ? value : [];
+            const count = list.length;
+            if (count === 0 || count >= HOME_SECTION_IDS.length) return true;
+            return `Listede ${count}/${HOME_SECTION_IDS.length} bölüm var; eksikler varsayılan sıranın sonunda gösterilir. Bir bölümü kaldırmak yerine 'Gizlenen bölümler' seçeneğini kullanın.`;
+          })
+          .warning(),
+      ],
     }),
   ],
   preview: { select: { title: "hero.headline.tr" } },

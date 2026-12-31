@@ -4,6 +4,7 @@ import {
   HOME_SECTION_IDS,
   HOME_SECTION_OPTIONS,
   HOME_SECTION_TITLES,
+  normalizeHomeSectionOrder,
   orderedHomeSections,
 } from "../src/home-sections";
 
@@ -47,5 +48,32 @@ describe("orderedHomeSections merges CRM order with config (DSN-114)", () => {
       "cta",
       "hero",
     ]);
+  });
+});
+
+describe("normalizeHomeSectionOrder accepts both CRM shapes (DSN-120)", () => {
+  it("returns null for unset, null or empty lists", () => {
+    expect(normalizeHomeSectionOrder(undefined)).toBeNull();
+    expect(normalizeHomeSectionOrder(null)).toBeNull();
+    expect(normalizeHomeSectionOrder([])).toBeNull();
+  });
+
+  it("passes legacy string members through", () => {
+    expect(normalizeHomeSectionOrder(["cta", "hero"])).toEqual(["cta", "hero"]);
+  });
+
+  it("maps drag-drop object members to their id", () => {
+    expect(normalizeHomeSectionOrder([{ id: "cta" }, { id: "hero" }])).toEqual(["cta", "hero"]);
+  });
+
+  it("accepts a mixed list and skips empty and unknown-shaped members", () => {
+    expect(normalizeHomeSectionOrder([{ id: "hero" }, "cta", {}, { id: 42 }, 7, null])).toEqual([
+      "hero",
+      "cta",
+    ]);
+  });
+
+  it("returns null when no member carries an id", () => {
+    expect(normalizeHomeSectionOrder([{}, 7])).toBeNull();
   });
 });

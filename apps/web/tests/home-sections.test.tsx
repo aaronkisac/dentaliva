@@ -76,3 +76,26 @@ describe("HomeSections CRM ordering (DSN-114)", () => {
     );
   });
 });
+
+describe("HomeSections object-form sectionsOrder (DSN-120)", () => {
+  const order: HomeSectionId[] = ["hero", "ticker", "cta"];
+  const markers = (homePage: HomeData["homePage"]) =>
+    renderToStaticMarkup(<HomeSections data={{ ...emptyData, homePage }} order={order} />)
+      .match(/data-section="[^"]+"/g)
+      ?.join(" ");
+
+  it("accepts drag-drop object members", () => {
+    expect(markers({ sectionsOrder: [{ id: "cta" }, { id: "hero" }] })).toBe(
+      'data-section="cta" data-section="hero" data-section="ticker"',
+    );
+  });
+
+  it("accepts mixed shapes and falls back to config order without ids", () => {
+    expect(markers({ sectionsOrder: [{ id: "cta" }, {}, "hero"] })).toBe(
+      'data-section="cta" data-section="hero" data-section="ticker"',
+    );
+    expect(markers({ sectionsOrder: [{}] })).toBe(
+      'data-section="hero" data-section="ticker" data-section="cta"',
+    );
+  });
+});

@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 
-import { orderedHomeSections } from "@dentaliva/config/home-sections";
+import { normalizeHomeSectionOrder, orderedHomeSections } from "@dentaliva/config/home-sections";
 import { Reveal } from "@dentaliva/ui";
 
 import type { HomeSectionId } from "../../src/config-types";
@@ -198,9 +198,13 @@ export function HomeSections({ data, order }: { data: HomeData; order: HomeSecti
   const hidden = new Set(data.homePage?.hiddenSections ?? []);
   // DSN-114: CRM'den gelen sıra override'u — doluysa site config sırasını
   // değiştirir; bilinmeyen/budanmış id'ler düşer, eksikler config sırasıyla
-  // sona eklenir, boş/null alan bugünkü davranışı korur. Gizleme filtresi
-  // sıralamadan bağımsız uygulanır.
-  const sections = orderedHomeSections(order, data.homePage?.sectionsOrder);
+  // sona eklenir, boş/null alan bugünkü davranışı korur. DSN-120: CRM
+  // listesi obje üyeli ({id}); eski string şekli de normalize edilir.
+  // Gizleme filtresi sıralamadan bağımsız uygulanır.
+  const sections = orderedHomeSections(
+    order,
+    normalizeHomeSectionOrder(data.homePage?.sectionsOrder),
+  );
   return (
     <>
       {sections
