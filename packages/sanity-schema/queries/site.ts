@@ -98,7 +98,9 @@ export const homePageQuery = defineQuery(`*[_type == "homePage"][0]{
   // uygular (alan boşsa web fallback'i devreye girer).
   "videoEmbeds": videoEmbeds[@.hidden != true]{ url, caption },
   "videoEmbedsLimit": videoEmbedsLimit,
-  "instagramEmbeds": instagramEmbeds[@.hidden != true]{ url, caption },
+  // DSN-117: poster deref — kapak doluysa IG kartı kapak-üstü başlıkla
+  // tıkla-oynat facade olur (YouTube kart dili); boşsa iframe + alt bandı.
+  "instagramEmbeds": instagramEmbeds[@.hidden != true]{ url, caption, "poster": poster { "ref": asset._ref, alt, "lqip": asset->metadata.lqip } },
   "instagramEmbedsLimit": instagramEmbedsLimit,
   hiddenSections,
   // DSN-114: CRM bölüm sırası — boş/null ise site config sırası aynen geçerli.

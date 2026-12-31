@@ -676,6 +676,21 @@ export const homePage = defineType({
                   return "Geçerli bir Instagram gönderi/reels bağlantısı girin (örn. https://www.instagram.com/p/XXXX/).";
                 }),
             },
+            {
+              name: "poster",
+              // DSN-117 (issue #453): Aaron "insta'da çerçeve içindeki yazıları
+              // kaldır, YouTube'daki gibi video üzerinde olsun, video
+              // başlayınca gitsin" — kapak doluysa başlık kapak ÜZERİNDE
+              // overlay olarak basılır ve tıkla-oynat ile iframe'e geçildiğinde
+              // kaybolur (YouTube kartlarıyla aynı davranış). Instagram embed
+              // otomatik oynatma desteklemez: iframe açıldığında oynatma
+              // Instagram çerçevesinin kendi düğmesiyle başlar. Kapak boşsa
+              // mevcut davranış (iframe + alt başlık bandı) fallback kalır.
+              title: "Kapak görseli",
+              description:
+                "Gönderi/reels kapağı (dikey 9:16 önerilir). Doluysa kapak üzerinde başlık görünür ve video başlayınca kaybolur — YouTube kartlarıyla aynı. Boşsa gönderi doğrudan resmî gömmeyle açılır ve başlık çerçevenin altında kalır.",
+              type: "imageWithAlt",
+            },
             { name: "caption", title: "Başlık / alt yazı", type: "localeString" },
             {
               name: "hidden",

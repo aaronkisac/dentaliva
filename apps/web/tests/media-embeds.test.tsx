@@ -3,14 +3,16 @@ import { createRoot, type Root } from "react-dom/client";
 import { renderToStaticMarkup } from "react-dom/server";
 import { afterEach, describe, expect, it } from "vitest";
 
+import { MediaFacade } from "../components/media-facade";
 import { MediaGrid } from "../components/media-grid";
 import { MediaEmbedsSection } from "../components/sections/media-embeds";
-import { YouTubeFacade } from "../components/youtube-facade";
 import { splitByLimit } from "../src/content/media";
 import type { MediaEmbedItem } from "../src/content/home";
 
-// DSN-116 (issue #451): YouTube ızgarası + Instagram şeridi AYRI — CRM
-// limiti, sayfa-içi oynatma (yönlendirme yok; issue #439), copyless başlık.
+// DSN-116: YouTube ızgarası + Instagram şeridi AYRI — CRM limiti,
+// sayfa-içi oynatma (yönlendirme yok; issue #439), copyless başlık.
+// DSN-117: IG kartında kapak-üstü başlık (video başlayınca gider) — kapak
+// CRM'den (poster), boşsa iframe + alt bandı fallback.
 
 (globalThis as Record<string, unknown>).IS_REACT_ACT_ENVIRONMENT = true;
 
@@ -18,9 +20,17 @@ const video = (id: string, caption: string): MediaEmbedItem => ({
   url: `https://www.youtube.com/watch?v=${id}`,
   caption: { tr: caption },
 });
-const post = (code: string, caption: string): MediaEmbedItem => ({
+const post = (code: string, caption: string, withPoster = false): MediaEmbedItem => ({
   url: `https://www.instagram.com/p/${code}/`,
   caption: { tr: caption },
+  ...(withPoster
+    ? {
+        poster: {
+          ref: "image-0123456789abcdef0123456789abcdef01234567-540x960-jpg",
+          alt: { tr: "Avcılar kliniğimizden kapak" },
+        },
+      }
+    : {}),
 });
 
 const sixVideos = [
@@ -35,7 +45,7 @@ const sixVideos = [
 const base = {
   videos: sixVideos,
   videoLimit: 3,
-  instagram: [post("CxYz1234567", "Avcılar kliniğimiz")],
+  instagram: [post("CxYz1234567", "Avcılar kliniğimiz", true)],
   instagramLimit: 1,
   eyebrow: "Hasta Videoları",
   heading: "Hastalarımızın Görüşleri",
@@ -59,8 +69,6 @@ describe("MediaEmbedsSection (DSN-116)", () => {
     // YouTube: poster facade — iframe İLK BOYAMADA YOK (LCP).
     expect(html).toContain("i.ytimg.com/vi/aaaaaaaaaaa/hqdefault.jpg");
     expect(html).not.toContain("youtube-nocookie.com/embed");
-    // Instagram: resmî captioned embed iframe — şerit kendi bloğunda.
-    expect(html).toContain("https://www.instagram.com/p/CxYz1234567/embed/captioned/");
     expect(html).toContain("İzle");
     expect(html).toContain(">YouTube<");
   });
@@ -91,9 +99,9 @@ describe("MediaEmbedsSection (DSN-116)", () => {
       instagram: [post("CxYz1234567", "A"), post("DHH1234567", "B")],
       instagramLimit: 2,
     });
-    expect((two.match(/embed\/captioned/g) ?? []).length).toBe(2);
+    expect((two.match(/DHH1234567/g) ?? []).length).toBeGreaterThan(0);
+    expect((two.match(/aspect-video hidden/g) ?? []).length).toBe(3); // YT limiti etkilenmez
     const zero = render({ instagramLimit: 0 });
-    expect(zero).not.toContain("embed/captioned");
     expect(zero).not.toContain("Kliniğimizden anlar");
   });
 
@@ -101,7 +109,8 @@ describe("MediaEmbedsSection (DSN-116)", () => {
     const html = render({ videos: [] });
     expect(html).not.toContain("Hastalarımızın Görüşleri");
     expect(html).not.toContain("i.ytimg.com");
-    expect(html).toContain("embed/captioned");
+    // Kapaklı IG kartı facade'te — iframe ilk boyamada yok.
+    expect(html).toContain("Avcılar kliniğimiz");
   });
 
   it("renders copyless — no heading block without copy", () => {
@@ -113,9 +122,10 @@ describe("MediaEmbedsSection (DSN-116)", () => {
       instagramHeading: undefined,
     });
     expect(html).not.toContain("Hasta Videoları");
-    // Başlıklar yok ama kartlar ve şerit durur.
+    expect(html).not.toContain("Kliniğimizden anlar");
+    // Başlıklar yok ama kartlar ve şerit (kaption overlay'iyle) durur.
     expect(html).toContain("i.ytimg.com");
-    expect(html).toContain("embed/captioned");
+    expect(html).toContain("Avcılar kliniğimiz");
   });
 
   it("drops unrecognized or foreign-platform urls silently", () => {
@@ -124,7 +134,6 @@ describe("MediaEmbedsSection (DSN-116)", () => {
       instagram: [{ url: "https://youtu.be/dQw4w9WgXcQ" }],
     });
     expect(html).not.toContain("i.ytimg.com");
-    expect(html).not.toContain("embed/captioned");
     // Tüm ögeler düştüyse bölüm tamamen yok.
     expect(html).not.toContain("Hastalarımızın Görüşleri");
   });
@@ -138,6 +147,39 @@ describe("MediaEmbedsSection (DSN-116)", () => {
     expect(html).not.toContain("<a ");
     expect(html).not.toContain("target=");
     expect(html).not.toContain("srcdoc=");
+  });
+});
+
+describe("Instagram card poster (DSN-117)", () => {
+  it("renders cover facade with overlay caption and no caption band below", () => {
+    const html = render();
+    // Kapak: CRM asset'inin CDN adresi (sanityImageUrl — refToBase öneki
+    // "image-"ı kırpar, "-jpg" → ".jpg" olur).
+    expect(html).toContain("cdn.sanity.io/images/");
+    expect(html).toContain("0123456789abcdef0123456789abcdef01234567-540x960.jpg");
+    expect(html).toContain("İzle");
+    expect(html).toContain(">Instagram<");
+    expect(html).toContain("Avcılar kliniğimiz");
+    // Başlık overlay'de — çerçeve altındaki band YOK.
+    expect(html).not.toContain("border-t border-[var(--dvn-line-soft)] px-5 py-4");
+    // Tıkla-oynat: captioned iframe İLK BOYAMADA YOK.
+    expect(html).not.toContain("embed/captioned");
+  });
+
+  it("falls back to the plain iframe + caption band without a poster", () => {
+    const html = render({ instagram: [post("CxYz1234567", "Avcılar kliniğimiz")] });
+    expect(html).toContain("https://www.instagram.com/p/CxYz1234567/embed/captioned/");
+    expect(html).toContain("border-t border-[var(--dvn-line-soft)] px-5 py-4");
+  });
+
+  it("keeps video cards and drops the strip when the IG list empties", () => {
+    const html = render({
+      videos: [video("aaaaaaaaaaa", "Bana Gülümsememi Geri Verdiniz")],
+      instagram: [],
+      videoLimit: 3,
+    });
+    expect(html).toContain("i.ytimg.com");
+    expect(html).not.toContain("Kliniğimizden anlar");
   });
 });
 
@@ -217,29 +259,88 @@ describe("MediaGrid expand (DSN-116)", () => {
   });
 });
 
-describe("YouTubeFacade chrome (DSN-116)", () => {
-  it("renders the poster button with tag, badge and caption chrome", () => {
-    const html = renderToStaticMarkup(
-      <YouTubeFacade
-        id="dQw4w9WgXcQ"
-        title="Klinik turu"
-        tag="YouTube"
-        badge="İzle"
-        caption="Klinik turu"
-      />,
+describe("MediaFacade click-to-play (DSN-111/116/117)", () => {
+  let root: Root | null = null;
+  let container: HTMLElement | null = null;
+
+  function mount(props: Parameters<typeof MediaFacade>[0]): HTMLElement {
+    container = document.createElement("div");
+    document.body.appendChild(container);
+    root = createRoot(container);
+    act(() => root!.render(<MediaFacade {...props} />));
+    return container;
+  }
+
+  function cleanup(): void {
+    if (root) act(() => root!.unmount());
+    container?.remove();
+    root = null;
+    container = null;
+  }
+
+  afterEach(cleanup);
+
+  it("renders a poster button first, swaps to the in-page iframe on click", () => {
+    const el = mount({
+      posterUrl: "https://i.ytimg.com/vi/dQw4w9WgXcQ/hqdefault.jpg",
+      playTitle: "Klinik turu",
+      embedSrc:
+        "https://www.youtube-nocookie.com/embed/dQw4w9WgXcQ?autoplay=1&rel=0&modestbranding=1",
+      embedTitle: "Klinik turu",
+      iframeAllow: "autoplay; fullscreen",
+    });
+    const button = el.querySelector("button");
+    expect(button).not.toBeNull();
+    expect(button!.getAttribute("aria-label")).toBe("Videoyu oynat: Klinik turu");
+    expect(el.querySelector("img[src*='i.ytimg.com']")).not.toBeNull();
+    expect(el.querySelector("iframe")).toBeNull();
+
+    act(() => (button as HTMLButtonElement).click());
+    const iframe = el.querySelector("iframe");
+    expect(iframe).not.toBeNull();
+    expect(iframe!.getAttribute("src")).toBe(
+      "https://www.youtube-nocookie.com/embed/dQw4w9WgXcQ?autoplay=1&rel=0&modestbranding=1",
     );
-    expect(html).toContain("Videoyu oynat: Klinik turu");
-    expect(html).toContain(">YouTube<");
-    expect(html).toContain("İzle");
-    expect(html).toContain("Klinik turu");
-    expect(html).toContain("i.ytimg.com/vi/dQw4w9WgXcQ/hqdefault.jpg");
-    expect(html).not.toContain("youtube-nocookie.com/embed");
+    expect(iframe!.getAttribute("allow")).toBe("autoplay; fullscreen");
+    expect(iframe!.getAttribute("allowFullScreen")).not.toBeNull();
+    // Overlay kayboldu — chrome (buton/başlık/çıkartma) yerini iframe'e bıraktı.
+    expect(el.querySelector("button")).toBeNull();
+    expect(el.textContent).not.toContain("Klinik turu");
   });
 
-  it("stays chromeless without optional props (DSN-111 behavior)", () => {
-    const html = renderToStaticMarkup(<YouTubeFacade id="dQw4w9WgXcQ" />);
-    expect(html).toContain("Videoyu oynat");
-    expect(html).not.toContain(">YouTube<");
-    expect(html).not.toContain("İzle");
+  it("renders the Instagram embed without an allow list and hides the caption on play", () => {
+    const el = mount({
+      posterUrl: "/assets/images/image-0123456789abcdef-540x960-jpg",
+      playTitle: "Avcılar kliniğimiz",
+      embedSrc: "https://www.instagram.com/p/CxYz1234567/embed/captioned/",
+      embedTitle: "Avcılar kliniğimiz",
+      tag: "Instagram",
+      tagIcon: "instagram",
+      badge: "İzle",
+      caption: "Avcılar kliniğimiz",
+      imageAlt: "kapak",
+    });
+    expect(el.querySelector("img")!.getAttribute("alt")).toBe("kapak");
+    expect(el.textContent).toContain("Avcılar kliniğimiz");
+
+    act(() => (el.querySelector("button") as HTMLButtonElement).click());
+    const iframe = el.querySelector("iframe");
+    expect(iframe).not.toBeNull();
+    expect(iframe!.getAttribute("src")).toBe(
+      "https://www.instagram.com/p/CxYz1234567/embed/captioned/",
+    );
+    // IG embed'i allow listesi istemez.
+    expect(iframe!.getAttribute("allow")).toBeNull();
+    // "video başladığında gitsin" — başlık/çıkartma kayboldu.
+    expect(el.textContent).not.toContain("Avcılar kliniğimiz");
+    expect(el.textContent).not.toContain("İzle");
+  });
+
+  it("falls back to the generic play label without a caption", () => {
+    const el = mount({
+      posterUrl: "https://i.ytimg.com/vi/dQw4w9WgXcQ/hqdefault.jpg",
+      embedSrc: "https://www.youtube-nocookie.com/embed/dQw4w9WgXcQ",
+    });
+    expect(el.querySelector("button")!.getAttribute("aria-label")).toBe("Videoyu oynat");
   });
 });
