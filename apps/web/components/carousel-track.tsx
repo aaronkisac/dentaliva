@@ -4,6 +4,8 @@ import { MOBILE_CAROUSEL_TRACK } from "./mobile-carousel";
 
 import { useTrackCarousel } from "./use-track-carousel";
 
+import { uiString } from "../src/ui-strings";
+
 function ArrowButton({
   direction,
   label,
@@ -56,10 +58,14 @@ function ArrowButton({
  * yalnız kaydırma + nokta mantığı — DSN-52 perf dersi). header verilmezse
  * oklar track üzerinde overlay olarak çıkar (galeri sekmeleri gibi özel
  * başlık satırı olan yüzeyler header'ı kendisi kurar).
+ *
+ * DSN-119: erişilebilir adlar ARTIK bu client bileşenin İÇİNDE üretilir
+ * (ui-strings import'u client'ta güvenlidir). Eski labels prop'u sunucudan
+ * FONKSİYON geçiriyordu — statik prerender'da yasak (reviews bölümü
+ * görünür olunca ana sayfa build'i kırıldı; issue #457).
  */
 export function CarouselTrack({
   count,
-  labels,
   children,
   className,
   tone = "light",
@@ -68,12 +74,6 @@ export function CarouselTrack({
   trackClassName,
 }: {
   count: number;
-  /**
-   * DSN-103: erişilebilir adlar çağrıdan gelir (ui-strings) — paket artık
-   * "Önceki/Sonraki" Türkçe önekini birleştirmiyor; nl/en sitelerde doğru
-   * dilde duyurulur.
-   */
-  labels: { prev: string; next: string; slide: (n: number) => string };
   children: React.ReactNode;
   className?: string;
   /** Başlık bloğu (eyebrow/başlık/rozet vb.) — oklar bu bloğun sağına gelir. */
@@ -87,6 +87,14 @@ export function CarouselTrack({
   const { trackRef, index, maxIndex, goTo, syncFromScroll, markUserScroll } =
     useTrackCarousel(count);
   const dark = tone === "dark";
+  // DSN-103: erişilebilir adlar çağrıdan gelir (ui-strings) — paket artık
+  // "Önceki/Sonraki" Türkçe önekini birleştirmiyor; nl/en sitelerde doğru
+  // dilde duyurulur.
+  const labels = {
+    prev: uiString("prevReviews"),
+    next: uiString("nextReviews"),
+    slide: (n: number) => uiString("reviewSlideAria")(n),
+  };
 
   const arrows = (
     <div className="hidden gap-2 md:flex">
