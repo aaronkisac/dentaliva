@@ -11,9 +11,12 @@
  * materialize olur ve Aaron sürüklemeye başlayabilir.
  *
  * enrich-* ailesi deseni: dry-run default (--apply ile yazar), idempotent
- * (alan zaten doluysa no-op — Aaron'ın sürükleme düzenlemeleri korunur),
- * PATCH-never-replace. drafts.homePage varsa draft'a yazılır (stüdyo +
- * build draft'ı okur; DSN-84 deseni), yoksa published dokümana.
+ * (obje-üyeli doluysa no-op — Aaron'ın sürükleme düzenlemeleri korunur),
+ * PATCH-never-replace. Legacy STRING-üyeli veri (checkbox dönemi) funnel
+ * sırasıyla obje-verisine çevrilir — com'un string listesi hero/trustStrip
+ * yoktu ve canlı com ana sayfası hero EN ALTTA basıyordu (DSN-120 regresyon
+ * onarımı; eski sıra çıktıya yazılır). drafts.homePage varsa draft'a yazılır
+ * (stüdyo + build draft'ı okur; DSN-84 deseni), yoksa published dokümana.
  *
  * Kullanım: node packages/migration/seed-home-section-order.mjs [--apply]
  */
@@ -91,6 +94,10 @@ function isFilled(value) {
   return Array.isArray(value) && value.length > 0;
 }
 
+function isLegacyStrings(value) {
+  return isFilled(value) && value.every((item) => typeof item === "string");
+}
+
 let touched = 0;
 for (const site of SITES) {
   const client = createClient({
@@ -106,16 +113,30 @@ for (const site of SITES) {
     console.log(`[${site.id}] homePage dokümanı yok — atlandı.`);
     continue;
   }
-  if (isFilled(doc.sectionsOrder)) {
-    const shape = typeof doc.sectionsOrder[0] === "string" ? "string üyeli (eski)" : "obje üyeli";
-    console.log(`[${site.id}] ${doc._id}: sectionsOrder zaten dolu (${shape}) — no-op.`);
+
+  if (isFilled(doc.sectionsOrder) && !isLegacyStrings(doc.sectionsOrder)) {
+    console.log(
+      `[${site.id}] ${doc._id}: sectionsOrder obje-üyeli dolu — no-op (Aaron düzenlemesi korunur).`,
+    );
     continue;
   }
 
   const items = FUNNEL_ORDER.map((id) => ({ _type: "homeSectionOrderItem", id }));
-  console.log(
-    `[${site.id}] ${doc._id}: ${items.length} bölüm yazılacak → ${FUNNEL_ORDER.join(", ")}`,
-  );
+  if (isLegacyStrings(doc.sectionsOrder)) {
+    // DSN-120 canlı regresyon onarımı: com'un checkbox döneminden kalan
+    // string listesi hero/trustStrip'sizdi (17 id; quickServices/about/
+    // gallery com config'inde olmadığından ölü id'lerdi) → DSN-114'ün
+    // "eksikler sona eklenir" kuralıyla canlı com ana sayfası hero EN
+    // ALTTA basıyordu. Legacy string veri funnel sırasıyla obje-verisine
+    // çevrilir (eski sıra çıktıya yazılır — denetim için).
+    console.log(
+      `[${site.id}] ${doc._id}: LEGACY string sıra funnel sırasına çevrilecek. Eski: ${doc.sectionsOrder.join(", ")}`,
+    );
+  } else {
+    console.log(
+      `[${site.id}] ${doc._id}: ${items.length} bölüm yazılacak → ${FUNNEL_ORDER.join(", ")}`,
+    );
+  }
   if (!APPLY) continue;
 
   await client
